@@ -515,50 +515,37 @@ def audit(b, kind, key, old, new):
 @archive.post("/videos/<b>/<int:page>/<int:track>")
 @editor
 def save_edits(b, page, track):
+    require(track > 0, "直播弹幕不允许编辑", 403)
     payload = request.get_json()
     changes = payload["changes"]
     require(isinstance(changes, list) and 0 < len(changes) <= 20000)
     require(len({c["id"] for c in changes if type(c.get("id")) == int}) == len(changes))
-    v = one("SELECT revision FROM videos WHERE bvid=%s FOR UPDATE", (bv(b),))
-    if track:
-        one("SELECT id FROM subtitle_sets WHERE id=%s AND bvid=%s", (track, b))
-        for edit in changes:
-            old = one(
-                "SELECT content,revision,speakers,recognition FROM subtitles WHERE id=%s AND track=%s AND page=%s FOR UPDATE",
-                (edit["id"], track, page),
-            )
-            require(old["revision"] == edit["revision"], "字幕已被其他人修改，请刷新", 409)
-            old["speakers"] = json.loads(old["speakers"])
-            old["recognition"] = json.loads(old["recognition"])
-            speakers = edit.get("speakers", old["speakers"])
-            require(speakers and all(s in [*MEMBERS, "other"] for s in speakers), "请指定说话人")
-            new = dict(
-                content=text(edit["content"], 10000),
-                speakers=list(dict.fromkeys(speakers)),
-                revision=old["revision"] + 1,
-            )
-            if old["content"] == new["content"] and old["speakers"] == new["speakers"]:
-                continue
-            new["recognition"] = (
-                old["recognition"]
-                if new["speakers"] == old["speakers"]
-                else dict(similarity=None, params=dict(source="manual"))
-            )
-            sql(
-                "UPDATE subtitles SET content=%s,speakers=%s,recognition=%s,revision=revision+1 WHERE id=%s",
-                (new["content"], dump(new["speakers"]), dump(new["recognition"]), edit["id"]),
-            )
-            audit(b, "subtitle", str(edit["id"]), old, new)
-    else:
-        require(payload["revision"] == v["revision"], "弹幕已变化，请刷新", 409)
-        data = json.loads(one("SELECT danmaku FROM videos WHERE bvid=%s", (b,))["danmaku"])
-        index = {r["id"]: r for r in data[str(page)]}
-        for edit in changes:
-            old = index[edit["id"]]
-            new = dict(old, content=text(edit["content"], 10000))
-            if old == new:
-                continue
-            audit(b, "danmaku", f"{page}/{old['id']}", old, new)
-            old.update(new)
-        sql("UPDATE videos SET danmaku=%s,revision=revision+1 WHERE bvid=%s", (dump(data), b))
+    one("SELECT id FROM subtitle_sets WHERE id=%s AND bvid=%s", (track, b))
+    for edit in changes:
+        old = one(
+            "SELECT content,revision,speakers,recognition FROM subtitles WHERE id=%s AND track=%s AND page=%s FOR UPDATE",
+            (edit["id"], track, page),
+        )
+        require(old["revision"] == edit["revision"], "字幕已被其他人修改，请刷新", 409)
+        old["speakers"] = json.loads(old["speakers"])
+        old["recognition"] = json.loads(old["recognition"])
+        speakers = edit.get("speakers", old["speakers"])
+        require(speakers and all(s in [*MEMBERS, "other"] for s in speakers), "请指定说话人")
+        new = dict(
+            content=text(edit["content"], 10000),
+            speakers=list(dict.fromkeys(speakers)),
+            revision=old["revision"] + 1,
+        )
+        if old["content"] == new["content"] and old["speakers"] == new["speakers"]:
+            continue
+        new["recognition"] = (
+            old["recognition"]
+            if new["speakers"] == old["speakers"]
+            else dict(similarity=None, params=dict(source="manual"))
+        )
+        sql(
+            "UPDATE subtitles SET content=%s,speakers=%s,recognition=%s,revision=revision+1 WHERE id=%s",
+            (new["content"], dump(new["speakers"]), dump(new["recognition"]), edit["id"]),
+        )
+        audit(b, "subtitle", str(edit["id"]), old, new)
     return dict(ok=True)

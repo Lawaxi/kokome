@@ -253,7 +253,7 @@ async function importVideos(e) {
       <router-link
         v-for="r in results"
         :key="[r.track, r.page, r.seq].join('-')"
-        :to="{ path: '/watch/' + r.bvid, query: { p: r.page, t: r.start_sec, track: r.track } }"
+        :to="{ path: '/watch/' + r.bvid, query: { p: r.page, t: r.start_sec, track: r.track, seq: r.seq } }"
         class="glass result"
       >
         <div class="rhead">

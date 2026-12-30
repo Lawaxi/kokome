@@ -40,6 +40,7 @@ const video = ref(),
   track = ref(+route.query.track || 0),
   current = ref(+route.query.t || 0),
   start = ref(current.value)
+const targetSeq = ref(route.query.seq == null ? null : Number(route.query.seq))
 const lines = ref([]),
   chat = ref([]),
   player = ref(),
@@ -69,8 +70,13 @@ const display = (t) =>
     .filter(Boolean)
     .join(' · ')
 const addr = () => '/videos/' + bv + '/' + pg.value + '/'
+const canEdit = computed(() => !!editor.value && track.value > 0)
 const editChanged = computed(() => Object.keys(changes.value).length)
 const active = computed(() => {
+  if (targetSeq.value != null && track.value) {
+    const exact = rows.value.findIndex(r => Number(r.seq) === targetSeq.value)
+    if (exact >= 0) return exact
+  }
   let a = rows.value,
     l = 0,
     h = a.length
@@ -81,15 +87,18 @@ const active = computed(() => {
   }
   return l - 1
 })
-function center() {
+function center(behavior = 'auto') {
   let el = panel.value?.querySelector('.current')
   if (el && panel.value)
-    panel.value.scrollTo({ top: el.offsetTop - panel.value.clientHeight * 0.37, behavior: 'smooth' })
+    panel.value.scrollTo({ top: el.offsetTop - panel.value.clientHeight * 0.37, behavior })
 }
 watch(active, () => {
   if (follow.value) nextTick(center)
 })
-function seek(t) {
+function seek(t, seq = null) {
+  targetSeq.value = seq
+  current.value = t
+  start.value = t
   follow.value = true
   player.value?.seek(t)
   nextTick(center)
@@ -108,6 +117,7 @@ async function load() {
     revision.value = a.revision
     lines.value = b?.items || []
     follow.value = true
+    loading.value = false
     await nextTick()
     center()
     const selectedTab = document.querySelector('.tracktabs .active')
@@ -137,6 +147,7 @@ async function init() {
 onMounted(init)
 function page(n) {
   if (n === pg.value) return
+  targetSeq.value = null
   pg.value = n
   start.value = current.value = 0
   from.value = '00:00:00'
@@ -144,10 +155,12 @@ function page(n) {
   load()
 }
 function select(t) {
+  targetSeq.value = null
   track.value = t
   load()
 }
 function change(row, field, value) {
+  if (!canEdit.value) return
   const d = changes.value[row.id] || {
     id: row.id,
     content: row.content,
@@ -160,14 +173,18 @@ function change(row, field, value) {
   else changes.value[row.id] = d
 }
 async function save() {
+  if (!canEdit.value) return
   if (!Object.keys(changes.value).length) {
-    editing.value = false
+    unedit()
     return
   }
+  const anchor = scrollAnchor()
   saving.value = true
   try {
     await api(addr() + track.value, { changes: Object.values(changes.value), revision: revision.value })
     await init()
+    follow.value = false
+    await restoreAnchor(anchor)
   } finally {
     saving.value = false
   }
@@ -220,16 +237,39 @@ async function clip() {
   }
 }
 function choose(row) {
+  if (!canEdit.value) return
   pick.value = row
   dialog.value = 'people'
 }
+function scrollAnchor() {
+  const box = panel.value
+  if (!box) return null
+  const top = box.getBoundingClientRect().top
+  const row = Array.from(box.querySelectorAll('.line')).find(el => el.getBoundingClientRect().bottom > top)
+  return { key: row?.dataset.rowKey, offset: row ? row.getBoundingClientRect().top - top : 0, scroll: box.scrollTop }
+}
+async function restoreAnchor(anchor) {
+  await nextTick()
+  const box = panel.value
+  if (!box || !anchor) return
+  const row = Array.from(box.querySelectorAll('.line')).find(el => el.dataset.rowKey === anchor.key)
+  box.scrollTop = row ? box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top - anchor.offset : anchor.scroll
+}
+function beginEdit() {
+  if (!canEdit.value) return
+  const anchor = scrollAnchor()
+  follow.value = false
+  editing.value = true
+  restoreAnchor(anchor)
+}
 function unedit() {
+  const anchor = scrollAnchor()
   changes.value = {}
   editing.value = false
-  follow.value = true
-  nextTick(center)
+  restoreAnchor(anchor)
 }
 function changeSpeaker(k) {
+  if (!canEdit.value) return
   const r = pick.value,
     result = toggle(changes.value[r.id]?.speakers || r.speakers, k)
   if (result.length) change(r, 'speakers', result)
@@ -328,7 +368,7 @@ async function goIssue(n) {
           {{ display(t) }}{{ t.status === 'failed' ? ' · 失败' : '' }}
         </button>
       </div>
-      <div class="linecontrols" v-if="editor || !follow || selected?.details">
+      <div class="linecontrols" v-if="canEdit || !follow || selected?.details">
         <button
           v-if="selected?.details"
           @click="pick = selected; dialog = 'issues'"
@@ -336,15 +376,16 @@ async function goIssue(n) {
           <Info />识别记录 {{ selected.details.issues?.length || 0 }}
         </button>
         <button
-          v-if="!follow && !editing"
+          v-if="canEdit || !follow"
+          :style="editing || follow ? { visibility: 'hidden' } : null"
           @click="follow = true; center()"
         >
           <LocateFixed />定位
         </button>
-        <div v-if="editor" class="flex">
+        <div v-if="canEdit" class="flex">
           <button
             :class="{ active: editing }"
-            @click="editing ? unedit() : ((editing = true), (follow = false))"
+            @click="editing ? unedit() : beginEdit()"
             :disabled="saving"
           >
             <PenLine />{{ editing ? '取消' : '编辑' }}</button
@@ -366,10 +407,11 @@ async function goIssue(n) {
           ><div
             v-for="(r, i) in rows"
             :key="track + '-' + r.id"
+            :data-row-key="track + '-' + r.id"
             class="line"
             :class="{ current: active === i, dirty: changes[r.id] }"
           >
-            <button class="time" @click="seek(r.start_sec)">{{ fmt(r.start_sec) }}</button>
+            <button class="time" @click="seek(r.start_sec, track ? r.seq : null)">{{ fmt(r.start_sec) }}</button>
             <div v-if="track" class="names" :class="{ selectable: editing }" @click="editing && choose(r)">
               <span
                 class="speaker"
@@ -380,16 +422,18 @@ async function goIssue(n) {
               >
             </div>
             <span v-else class="author">{{ r.username }}</span>
-            <textarea
-              v-if="editing"
-              rows="2"
-              :disabled="saving"
-              :value="changes[r.id]?.content ?? r.content"
-              @input="change(r, 'content', $event.target.value)"
-            />
+            <div v-if="canEdit && editing" class="words editable-words">
+              <div class="edit-mirror" aria-hidden="true">{{ (changes[r.id]?.content ?? r.content) + '\u200b' }}</div>
+              <textarea
+                rows="1"
+                aria-label="编辑文字"
+                :disabled="saving"
+                :value="changes[r.id]?.content ?? r.content"
+                @input="change(r, 'content', $event.target.value)"
+              />
+            </div>
             <div class="words" v-else>
               {{ r.content }}
-              <small v-if="track && r.similarity != null">{{ Number(r.similarity).toFixed(3) }}</small>
             </div>
           </div></template
         >
@@ -456,3 +500,46 @@ async function goIssue(n) {
     >
   </div>
 </template>
+
+<style scoped>
+.editable-words {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  box-shadow: inset 0 -1px var(--line);
+}
+.edit-mirror, .line .editable-words textarea {
+  grid-area: 1 / 1;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.edit-mirror { visibility: hidden; }
+.line .editable-words textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  color: inherit;
+  box-sizing: border-box;
+}
+.line .editable-words textarea:focus { outline: none; box-shadow: none; }
+.editable-words:focus-within { box-shadow: inset 0 -1px var(--accent); }
+button.time, button.time:hover, button.time:active, button.time:focus, button.time:focus-visible {
+  background: transparent !important;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
