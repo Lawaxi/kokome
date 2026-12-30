@@ -1,19 +1,19 @@
-/* 全站配色:只改这里 */
+
 :root {
-  --bg: #fee3ee;            /* 页面底色,与 wings.webp 的画布色一致 */
-  --surface: #ffffff;       /* 浮层、输入框 */
-  --soft: #fff1f7;          /* 弹窗、浅色块 */
-  --tint: #f4c4da;          /* 描边、滚动条 */
-  --accent: #b84f83;        /* 强调文字与图标 */
-  --muted: #8f6a84;         /* 次要文字 */
-  --text: #5b3352;          /* 正文 */
-  --video: #241a2b;         /* 播放器底 */
+  --bg: #fee3ee;
+  --surface: #ffffff;
+  --soft: #fff1f7;
+  --tint: #f4c4da;
+  --accent: #b84f83;
+  --muted: #8f6a84;
+  --text: #5b3352;
+  --video: #241a2b;
   --line: color-mix(in srgb, var(--accent) 16%, transparent);
-  --grad: linear-gradient(120deg, #c9548c, #9a5aa8);      /* 按钮、选中 */
-  --grad-soft: linear-gradient(120deg, #ffffff, #fbe7f6 55%, #ece8fb); /* 当前行、搜索框 */
-  --warn: #fff0d6;          /* 未保存的行 */
+  --grad: linear-gradient(120deg, #c9548c, #9a5aa8);
+  --grad-soft: linear-gradient(120deg, #ffffff, #fbe7f6 55%, #ece8fb);
+  --warn: #fff0d6;
   --danger: #aa3546;
-  /* 成员应援色 */
+
   --m-qianqian: #52bedc; --m-moli: #edbf35; --m-ahua: #51c591; --m-dengdeng: #ef6e77;
   --m-xueji: #638ee8; --m-chenzai: #ee85b2; --m-camera: #ee85b2; --m-other: #b2aebc;
 }

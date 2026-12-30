@@ -13,7 +13,6 @@ import {
   Clock3,
   Play,
   LoaderCircle,
-  Film,
   MessagesSquare,
   Quote,
 } from 'lucide-vue-next'
@@ -168,9 +167,9 @@ async function importVideos(e) {
 <template>
   <div class="home" :class="{ searching }">
     <div class="filters">
-                <h1>见习魔女KOKOME</h1>
+                <h1>录播库</h1>
         <div class="search">
-          <Search /><input type="text" aria-label="搜索台词" placeholder="输入一句台词" maxlength="120" v-model="q" /><button
+          <Search /><input type="text" aria-label="搜索台词" maxlength="120" v-model="q" /><button
             class="icon"
             v-if="q || who.length"
             aria-label="清空"
@@ -234,7 +233,7 @@ async function importVideos(e) {
               <Attendance :video="v" />
             </router-link>
           </div>
-          <div class="empty" v-if="!filtered.length"><Film />暂无录播</div>
+          <SiteCredit />
         </div>
       </div>
     </section>
@@ -247,9 +246,6 @@ async function importVideos(e) {
           <Shuffle />换一批
         </button>
       </header>
-      <div v-if="!busy && !results.length" class="empty">
-        {{ searching ? '没有匹配的台词' : '暂无字幕' }}
-      </div>
       <router-link
         v-for="r in results"
         :key="[r.track, r.page, r.seq].join('-')"
@@ -287,6 +283,7 @@ async function importVideos(e) {
         </div>
       </router-link>
       <button class="more" v-if="more && !busy" @click="search(true)">加载更多</button>
+      <SiteCredit />
     </section>
     <Meta v-if="adding" @close="adding = false" @saved="reload" />
   </div>

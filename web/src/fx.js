@@ -1,4 +1,3 @@
-// 点爱心时炸开一小簇同色爱心;台词卡片跟随指针微微倾斜
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 addEventListener('click', (e) => {
   const b = e.target.closest?.('button.speaker, .more, .hits header button')

@@ -178,6 +178,9 @@ def accounts():
 
 
 @app.get("/")
+@app.get("/songs")
+@app.get("/replays")
+@app.get("/member/<bvid>")
 @app.get("/users")
 @app.get("/watch/<bvid>")
 def index(bvid=None):

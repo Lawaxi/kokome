@@ -88,5 +88,6 @@ async function save() {
         ><button class="primary" :disabled="busy">保存</button>
       </form></Modal
     >
+    <SiteCredit />
   </section>
 </template>

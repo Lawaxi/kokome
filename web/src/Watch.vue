@@ -289,7 +289,7 @@ async function goIssue(n) {
   <div class="watch" v-if="video">
     <section class="view scroll">
       <header>
-        <router-link to="/" class="icon" aria-label="返回录播"><ArrowLeft /></router-link>
+        <router-link to="/replays" class="icon" aria-label="返回录播库"><ArrowLeft /></router-link>
         <h2>{{ title(video) }}</h2>
         <button v-if="owner" aria-label="修改视频信息" class="icon" @click="dialog = 'meta'">
           <PenLine />
@@ -402,7 +402,6 @@ async function goIssue(n) {
         @pointerdown.self="follow = false"
       >
         <div class="empty" v-if="loading"><LoaderCircle class="spin" /></div>
-        <div class="empty" v-else-if="!rows.length">{{ track ? '暂无字幕' : '暂无弹幕' }}</div>
         <template v-else
           ><div
             v-for="(r, i) in rows"
@@ -437,6 +436,7 @@ async function goIssue(n) {
             </div>
           </div></template
         >
+        <SiteCredit />
       </div>
     </section>
     <Meta v-if="dialog === 'meta'" :video="video" @close="dialog = ''" @saved="init" />

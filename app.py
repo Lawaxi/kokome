@@ -4,7 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 from core import *
 from archive_api import archive
-from media import media
+from media import media, live_info
 
 app = Flask(__name__, static_folder=None)
 app.config.from_object(config)
@@ -84,6 +84,16 @@ def fail(e):
         return jsonify(error="请检查输入内容或文件格式"), 400
     app.logger.exception("请求失败")
     return jsonify(error="服务器处理失败"), 500
+
+
+@app.get("/api/embed/<b>")
+def embed_ids(b):
+    bv(b)
+    limit("embed", 150, 60)
+    v = live_info(b, int(time.time() / 600))
+    return dict(aid=int(v["aid"]), bvid=v["bvid"], parts=[
+        dict(page=int(p["page"]), cid=int(p["cid"])) for p in v["pages"]
+    ])
 
 
 @app.get("/api/session")
@@ -168,8 +178,11 @@ def accounts():
 
 
 @app.get("/")
-@app.get("/users")
-@app.get("/watch/<bvid>")
+@app.get("/songs", strict_slashes=False)
+@app.get("/replays", strict_slashes=False)
+@app.get("/member/<bvid>", strict_slashes=False)
+@app.get("/users", strict_slashes=False)
+@app.get("/watch/<bvid>", strict_slashes=False)
 def index(bvid=None):
     return send_from_directory(config.ROOT / "dist", "index.html")
 

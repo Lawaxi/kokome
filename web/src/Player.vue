@@ -23,7 +23,7 @@ onMounted(async () => {
   try {
     ids.value = await api('/embed/' + encodeURIComponent(props.bv), undefined, { signal: controller.signal })
   } catch (_) {
-    // Fall back to the existing BV and CID.
+
   } finally {
     clearTimeout(timer)
     if (!disposed) ready.value = true
