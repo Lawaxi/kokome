@@ -1,0 +1,142 @@
+<script setup>
+import { ref } from 'vue'
+import { api, state, people, toggle, person } from './base'
+import { Search, Plus } from 'lucide-vue-next'
+const props = defineProps({ video: Object })
+const emit = defineEmits(['close', 'saved'])
+const v = ref(
+  props.video
+    ? JSON.parse(JSON.stringify(props.video))
+    : {
+        bvid: '',
+        title: '',
+        categories: [],
+        start_time: null,
+        date: null,
+        participants: [],
+        has_other: null,
+        mc_topic: '',
+        notes: '',
+        special_topics: [],
+        parts: [],
+      },
+)
+const topics = ref(v.value.special_topics.join('\n')),
+  busy = ref(false)
+async function lookup() {
+  busy.value = true
+  try {
+    Object.assign(v.value, await api('/resolve', { bvid: v.value.bvid }))
+    topics.value = v.value.special_topics.join('\n')
+  } finally {
+    busy.value = false
+  }
+}
+async function save() {
+  const d = {
+    ...v.value,
+    special_topics: topics.value
+      .split('\n')
+      .map((t) => t.trim())
+      .filter(Boolean),
+  }
+  if (!d.parts.length) throw Error('缺少分 P')
+  busy.value = true
+  try {
+    if (props.video) await api('/videos/' + d.bvid, d)
+    else {
+      let data = new FormData()
+      data.append('files', new Blob([JSON.stringify(d)]), 'video.json')
+      const res = await api('/videos/import', data)
+      if (!res.saved) throw Error('BV 已存在')
+    }
+    emit('saved')
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+<template>
+  <Modal :title="video ? '视频信息' : '添加录播'" @close="emit('close')"
+    ><form @submit.prevent="save">
+      <label
+        >BV 号
+        <div class="flex">
+          <input v-model.trim="v.bvid" :readonly="!!video" required pattern="BV[0-9A-Za-z]{10}" /><button
+            v-if="!video"
+            type="button"
+            :disabled="busy"
+            @click="lookup"
+          >
+            <Search />读取
+          </button>
+        </div></label
+      >
+      <label>标题<input v-model="v.title" maxlength="250" /></label>
+      <div class="cols">
+        <label>直播日期<input type="date" v-model="v.date" /></label
+        ><label>开播时间<input type="time" step="1" v-model="v.start_time" /></label>
+      </div>
+      <div>
+        类别
+        <div class="flex wrap">
+          <button
+            type="button"
+            v-for="c in state.categories"
+            :key="c.code"
+            :class="{ active: v.categories.includes(c.code) }"
+            @click="v.categories = toggle(v.categories, c.code)"
+          >
+            {{ c.label }}
+          </button>
+          <button type="button" :class="{ active: !v.categories.length }" @click="v.categories = []">
+            其他
+          </button>
+        </div>
+      </div>
+      <div>
+        参演成员
+        <div class="flex wrap">
+          <button
+            type="button"
+            v-for="k in people"
+            :key="k"
+            :class="['speaker', k, { chosen: v.participants.includes(k) }]"
+            :aria-pressed="v.participants.includes(k)"
+            @click="v.participants = toggle(v.participants, k)"
+          >
+            {{ person(k) }}
+          </button>
+        </div>
+      </div>
+      <label
+        >陌生人<select v-model="v.has_other">
+          <option :value="null">未确认</option>
+          <option :value="true">有</option>
+          <option :value="false">无</option>
+        </select></label
+      >
+      <label>MC 话题<textarea v-model="v.mc_topic" /></label
+      ><label>特殊主题<textarea v-model="topics" /></label><label>备注<textarea v-model="v.notes" /></label>
+      <div v-for="p in v.parts" :key="p.page" class="partedit">
+        <label>P{{ p.page }} 标题<input v-model="p.part_title" /></label
+        ><label
+          >时长（秒）<input
+            type="number"
+            min="0"
+            step="any"
+            :value="p.duration_sec"
+            @input="p.duration_sec = $event.target.value ? +$event.target.value : null"
+        /></label>
+      </div>
+      <button
+        v-if="!video"
+        type="button"
+        @click="v.parts.push({ page: v.parts.length + 1, part_title: '' })"
+      >
+        <Plus />分 P
+      </button>
+      <button class="primary" :disabled="busy">保存</button>
+    </form></Modal
+  >
+</template>

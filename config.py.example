@@ -1,0 +1,21 @@
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+MYSQL = dict(
+    host=os.getenv("KKM_DB_HOST", "127.0.0.1"),
+    port=int(os.getenv("KKM_DB_PORT", "3306")),
+    user=os.getenv("KKM_DB_USER", "kokome"),
+    password=os.getenv("KKM_DB_PASSWORD", ""),
+    database=os.getenv("KKM_DB_NAME", "kokome"),
+    charset="utf8mb4",
+)
+SECRET_KEY = os.getenv("KKM_SECRET", "")
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = os.getenv("KKM_HTTPS", "0") == "1"
+MAX_CONTENT_LENGTH = 256 * 1024 * 1024
+MAX_FORM_PARTS = 100
+MEDIA_DIR = Path(os.getenv("KKM_MEDIA_DIR", str(ROOT / "media"))).resolve()
+CLIP_LIMIT = int(os.getenv("KKM_CLIP_SECONDS", "300"))
+REMOTE_SYNC = os.getenv("KKM_REMOTE_SYNC", "1") == "1"
