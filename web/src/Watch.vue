@@ -50,7 +50,6 @@ const lines = ref([]),
   dialog = ref(''),
   saving = ref(false)
 const follow = ref(true),
-  mode = ref('loading'),
   busy = ref(false),
   type = ref('subs'),
   xmlMode = ref('relative'),
@@ -264,11 +263,10 @@ async function goIssue(n) {
         :key="pg"
         ref="player"
         :bv="bv"
+        :cid="part?.cid"
         :page="pg"
         :start="start"
-        :chat="chat"
         @tick="current = $event"
-        @mode="mode = $event"
       />
       <div class="partbar" :class="{ single: video.parts.length === 1 }">
         <select
@@ -297,7 +295,7 @@ async function goIssue(n) {
           <label
             >起点<input v-model.trim="from" /><button
               class="icon"
-              aria-label="取当前起点"
+              aria-label="取最近定位起点"
               @click="from = format(current, true)"
             >
               <LocateFixed /></button
@@ -305,7 +303,7 @@ async function goIssue(n) {
           <label
             >终点<input v-model.trim="to" /><button
               class="icon"
-              aria-label="取当前终点"
+              aria-label="取最近定位终点"
               @click="to = format(current, true)"
             >
               <LocateFixed /></button

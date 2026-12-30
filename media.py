@@ -85,19 +85,18 @@ log = logging.getLogger("kokome.media")
 def checked(url):
     if not isinstance(url, str) or any(ord(c) < 32 or c in " \\" for c in url):
         raise Problem("媒体地址格式错误", 502)
-    url = re.sub(r"^http://", "https://", url)
     parsed = urlsplit(url)
     host = parsed.hostname or ""
     if (
-        parsed.scheme != "https"
+        parsed.scheme not in ("http", "https")
         or parsed.username is not None
-        or parsed.port not in (None, 443)
+        or parsed.port not in (None, 443 if parsed.scheme == "https" else 80)
         or not (
             host.endswith((".bilivideo.com", ".bilivideo.cn", ".bilibili.com", ".hdslb.com"))
             or re.fullmatch(r"upos-[a-z0-9-]+\.akamaized\.net", host)
         )
     ):
-        raise Problem("未支持的媒体节点", 502)
+        raise Problem(f"未支持的媒体节点: {parsed.scheme}://{host}:{parsed.port or (443 if parsed.scheme == 'https' else 80)}", 502)
     return url
 
 
@@ -241,7 +240,11 @@ def fetch(track, span):
                 if r.status_code in (200, 206) and not r.headers.get(
                     "Content-Type", ""
                 ).lower().startswith(("text/", "application/json")):
-                    if not span or r.status_code == 206 or span.startswith("bytes=0-"):
+                    if not span:
+                        return r
+                    wanted = re.fullmatch(r"bytes=(\d+)-(\d*)", span)
+                    actual = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", r.headers.get("Content-Range", ""))
+                    if r.status_code == 206 and actual and wanted and int(actual[1]) == int(wanted[1]) and (not wanted[2] or int(actual[2]) <= int(wanted[2])) and int(actual[1]) <= int(actual[2]) < int(actual[3]):
                         return r
                 r.close()
                 raise Problem(f"CDN HTTP {r.status_code}", 502)
@@ -271,22 +274,63 @@ def stream(b, p, idx):
         return send_file(f, conditional=True)
     require(config.REMOTE_SYNC, "同步播放未启用", 404)
     tracks = sources(b, p, info)
-    require(idx < len(tracks))
+    require(0 <= idx < len(tracks))
     span = request.headers.get("Range")
     if span:
         require(re.fullmatch(r"bytes=(?:\d+-\d*|-\d+)", span), "无效播放范围", 416)
-    r = fetch(tracks[idx], span)
-    response = Response(
-        r.iter_content(128 * 1024),
-        status=r.status_code,
-        mimetype="audio/mp4" if idx else "video/mp4",
-        headers={
-            k: r.headers[k]
-            for k in ["Content-Range", "Content-Length", "Accept-Ranges"]
-            if k in r.headers
-        },
-    )
-    response.call_on_close(r.close)
+    # Probe with a bounded range: some CDN nodes cap open-ended requests.
+    track = tracks[idx]
+    with fetch(track, "bytes=0-0") as probe:
+        cr = re.fullmatch(r"bytes 0-0/(\d+)", probe.headers.get("Content-Range", ""))
+        require(probe.status_code == 206 and cr, "媒体节点不支持随机访问", 502)
+        total = int(cr[1])
+    start, end = 0, total - 1
+    if span:
+        left, right = span[6:].split("-", 1)
+        if left:
+            start = int(left)
+            if right:
+                end = min(end, int(right))
+        else:
+            start = max(0, total - int(right))
+        if start > end or start >= total:
+            return Response(status=416, headers={"Content-Range": f"bytes */{total}", "Accept-Ranges": "bytes"})
+    headers = {"Content-Length": str(end - start + 1), "Accept-Ranges": "bytes", "X-Accel-Buffering": "no"}
+    if span:
+        headers["Content-Range"] = f"bytes {start}-{end}/{total}"
+    mime = "audio/mp4" if idx else "video/mp4"
+    if request.method == "HEAD":
+        return Response(status=206 if span else 200, headers=headers, mimetype=mime)
+
+    def segment(pos):
+        stop = min(end, pos + 2 * 1024 * 1024 - 1)
+        r = fetch(track, f"bytes={pos}-{stop}")
+        match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", r.headers.get("Content-Range", ""))
+        if not (r.status_code == 206 and match and int(match[1]) == pos and pos <= int(match[2]) <= stop and int(match[3]) == total):
+            r.close()
+            raise Problem("媒体节点返回范围不符", 502)
+        return r, int(match[2]) + 1
+
+    first, next_pos = segment(start)
+    def chunks():
+        pos, r, target = start, first, next_pos
+        try:
+            while True:
+                with r:
+                    for block in r.iter_content(64 * 1024):
+                        pos += len(block)
+                        if pos > target:
+                            raise IOError("CDN range overflow")
+                        yield block
+                if pos != target:
+                    raise IOError("CDN range truncated")
+                if pos > end:
+                    break
+                r, target = segment(pos)
+        finally:
+            r.close()
+    response = Response(chunks(), status=206 if span else 200, mimetype=mime, headers=headers)
+    response.call_on_close(first.close)
     return response
 
 

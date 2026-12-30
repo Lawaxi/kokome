@@ -1344,3 +1344,8 @@ button.primary,button.active,button.primary:hover,.modal button.active{backgroun
   background: transparent;
   box-shadow: none;
 }
+
+/* Hide clipping on mobile; override the desktop glass layout. */
+@media (max-width: 760px) {
+  .watch .cutter { display: none !important; }
+}
