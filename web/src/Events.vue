@@ -115,6 +115,7 @@ async function save() {
         </li>
       </ol>
     </section>
+    <SiteCredit />
   </div>
   <Modal v-if="draft && editor" :title="draft.id ? '编辑活动' : '添加活动'" @close="!saving && (draft = null)">
     <form @submit.prevent="save">
@@ -253,4 +254,9 @@ li { padding: 11px 0 }
 .link-tools { display: flex; justify-content: space-between; align-items: center; gap: 6px }
 .link-tools button { flex: none }
 h2 small { white-space: normal }
+/* 署名固定排在内容最后,和原创曲页一致 */
+.events.page { display: flex; flex-direction: column; padding-bottom: 0 }
+.events.page > * { width: 100%; flex-shrink: 0 }
+.events.page > .bloom, .events.page > .add-event { width: auto; align-self: center }
+.events .site-credit { display: flex; margin-top: auto; padding-top: 36px }
 </style>

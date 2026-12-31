@@ -81,9 +81,9 @@ watch(
       </div>
     </div>
   </nav>
-  <main v-if="s.ready" :class="{ discography: $route.path === '/songs' }"><router-view :key="$route.path + '-' + (s.user?.id || 0)" /></main>
+  <main v-if="s.ready" :class="{ discography: ['/songs', '/events'].includes($route.path) }"><router-view :key="$route.path + '-' + (s.user?.id || 0)" /></main>
   <LoaderCircle v-else class="spin" />
-  <SiteCredit v-if="s.ready && $route.path !== '/songs'" class="fixed-credit" />
+  <SiteCredit v-if="s.ready && !['/songs', '/events'].includes($route.path)" class="fixed-credit" />
   <aside v-if="s.error" class="error" role="alert" @click="s.error = ''">{{ s.error }} <X /></aside>
   <Modal v-if="login" title="登录" @close="login = false"
     ><form @submit.prevent="auth()">

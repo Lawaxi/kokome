@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import { members } from './data'
+import { members, groupLinks } from './data'
+import Social from './Social.vue'
 import Portrait from './Portrait.vue'
 const hall = ref()
 let frame = 0, io
@@ -27,6 +28,7 @@ const narrow = () => matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matc
     <img class="office-logo" src="/photos/home/office.png" alt="栗原次元office" width="952" height="294" />
     <h1>见习魔女KOKOME</h1>
     <p class="debut">初披露 <time datetime="2024-11-02">2024.11.2</time></p>
+    <Social class="rail" :links="groupLinks" />
     <div class="five" ref="hall" @scroll.passive="narrow">
       <router-link v-for="(m, i) in members" :key="m.id" :to="'/member/' + m.id" :class="['one', m.id]" :style="{ '--i': i }">
         <Portrait :m="m" :src="'/photos/home/' + m.id + '.webp'" />

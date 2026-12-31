@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import { members } from './data'
 import Portrait from './Portrait.vue'
+import Social from './Social.vue'
 const route = useRoute()
 const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.15 })
 onMounted(() => document.querySelectorAll('.file dl>div, .album li').forEach((el) => io.observe(el)))
@@ -69,6 +70,7 @@ const shots = computed(() => m.value.gongshi.filter(p => p.src))
           </figure>
         </li>
       </ol>
+      <footer class="accounts"><Social :key="m.id" :links="m.links" named /></footer>
     </article>
     <SiteCredit />
   </div>

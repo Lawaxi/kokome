@@ -120,3 +120,25 @@
   .home5 h1{margin:2px 0 1px}
   .home5 .debut{font-size:12px;margin-bottom:4px}
 }
+.home5{position:relative}
+.home5 .rail{position:absolute;left:18px;top:28px;z-index:6;flex-direction:column;gap:14px}
+.rail .pop{left:32px;right:auto;top:-8px}
+.file .accounts{margin-top:30px;padding:18px 0 8px;border-top:1px solid var(--line);display:flex;justify-content:center}
+.file .accounts .social{justify-content:center}
+@media(max-width:760px),(max-aspect-ratio:1/1){.home5 .rail{left:20px;top:92px;gap:16px}}
+/* 手机端整体上提 */
+@media(max-width:760px){
+ :root{--nav:76px}
+ .navinner{grid-template-rows:44px 32px}
+ .logo img{height:32px;width:auto}
+ .page h1{font-size:25px;margin:2px 0 14px}
+ .home5 .office-logo{width:70px;margin-top:0}
+ .home5 h1{margin:0;font-size:19px}
+ .home5 .debut{font-size:11px;margin:0 0 2px}
+ .home5 .rail{left:18px;top:56px;gap:13px}
+ .one .tag{top:3%}
+ .one .portrait,.one:hover .portrait{inset:0 0 5%}
+ .no{bottom:10px}
+ .file .who{padding-top:6px}
+}
+@media(max-width:760px){.file aside{height:47dvh}.file .who{margin-top:-18px;position:relative}}
