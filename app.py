@@ -4,12 +4,14 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 from core import *
 from archive_api import archive
+from events_api import events, seed_events
 from media import media, live_info
 
 app = Flask(__name__, static_folder=None)
 app.config.from_object(config)
 app.json.ensure_ascii = False
 app.register_blueprint(archive)
+app.register_blueprint(events)
 app.register_blueprint(media)
 
 
@@ -18,6 +20,7 @@ def init_db():
     for statement in (config.ROOT / "schema.sql").read_text("utf-8").split(";"):
         if statement.strip():
             sql(statement)
+    added = seed_events(config.ROOT / "events.seed.json")
     if not one("SELECT id FROM accounts WHERE role='owner' LIMIT 1", needed=False):
         pw = os.getenv("KKM_OWNER_PASSWORD") or secrets.token_urlsafe(18)
         if len(pw) < 12:
@@ -31,6 +34,7 @@ def init_db():
     else:
         db().commit()
         click.echo("已初始化，保留现有账号")
+    click.echo(f"新增活动 {added} 场")
 
 
 @app.before_request
@@ -178,6 +182,8 @@ def accounts():
 
 
 @app.get("/")
+@app.get("/Events", strict_slashes=False)
+@app.get("/events", strict_slashes=False)
 @app.get("/songs", strict_slashes=False)
 @app.get("/replays", strict_slashes=False)
 @app.get("/member/<bvid>", strict_slashes=False)

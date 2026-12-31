@@ -6,6 +6,7 @@ import Home from './Home.vue'
 import Members from './Members.vue'
 import Member from './Member.vue'
 import Songs from './Songs.vue'
+import Events from './Events.vue'
 import './pages.css'
 import Watch from './Watch.vue'
 import Users from './Users.vue'
@@ -23,6 +24,7 @@ const router = createRouter({
     { path: '/', component: Members },
     { path: '/member/:id', component: Member },
     { path: '/songs', component: Songs },
+    { path: '/events', component: Events },
     { path: '/replays', component: Home },
     { path: '/watch/:bv', component: Watch },
     { path: '/users', component: Users },

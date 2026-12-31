@@ -1150,7 +1150,6 @@ nav{background:none;border:0;box-shadow:none}
 .home h2{font:400 18px var(--serif);letter-spacing:.15em}
 .home .hits header button{background:none;border:0;color:var(--accent)}
 .home .result{border-top:1px solid var(--line);padding:18px 6px;margin:0}
-.home .result:hover{background:linear-gradient(color-mix(in srgb, var(--surface) 50%, transparent),color-mix(in srgb, var(--surface) 13%, transparent))}
 .home .rhead{border:0;padding:0 0 6px;color:var(--muted)}
 .home .rhead b{background:none;color:var(--accent);padding:0}
 .home .utter{color:var(--muted)}
@@ -1257,7 +1256,7 @@ body:before{background:url('/wings.webp') center/min(720px,96vw) no-repeat;mix-b
 button.primary,button.active,button.primary:hover,.modal button.active{background:var(--grad);color:var(--surface);border-color:transparent}
 .navlinks .on:after,.home .cats .selected:after{background:var(--grad);height:3px}
 .tracktabs button.active{border-image:var(--grad) 1}
-.line.current,.home .result:hover{background:var(--grad-soft)}
+.line.current{background:var(--grad-soft)}
 .home .search{background:var(--grad-soft) padding-box,var(--grad) border-box}
 .users{max-width:860px;text-align:left}
 .users header{justify-content:space-between;margin-bottom:12px}
@@ -1406,4 +1405,16 @@ main.discography{padding-block:0}
   .home .videos{flex:1;min-height:0}
   .home .videos>*,.home.searching .hits>*,.page.file>*,.users.scroll>*{flex-shrink:0}
   .home .site-credit,.file .site-credit,.users .site-credit{margin-top:auto}
+}
+.video-heading { display:flex; align-items:center; gap:7px; min-width:0 }
+.sub-label { flex:none; font:500 11px/1.6 var(--hand); padding:0 7px; border:1px solid currentColor; border-radius:99px; background:transparent; color:var(--accent) }
+.home .remove-video { background:transparent; color:var(--muted); border:none; flex:none; opacity:.66 }
+.home .remove-video:hover { color:#b34561; opacity:1 }
+.home .remove-video svg { width:16px; height:16px }
+.home .result { position:relative; isolation:isolate }
+.home .result::before { content:''; position:absolute; inset:3px 0; pointer-events:none; z-index:-1; background:radial-gradient(ellipse at center, color-mix(in srgb,var(--accent) 8%, transparent), transparent 74%); opacity:0; transition:opacity .22s ease }
+.home .result .rhead { transition:color .22s ease }
+@media (hover:hover) {
+  .home .result:hover::before { opacity:1 }
+  .home .result:hover .rhead { color:var(--accent) }
 }

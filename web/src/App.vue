@@ -60,6 +60,7 @@ watch(
       <div class="navlinks">
         <router-link to="/" :class="{ on: $route.path == '/' || $route.path.startsWith('/member') }">成员</router-link>
         <router-link to="/songs" active-class="on">原创曲</router-link>
+        <router-link to="/events" active-class="on">活动</router-link>
         <router-link to="/replays" :class="{ on: /^\/(replays|watch)/.test($route.path) }">录播库</router-link>
         <router-link v-if="owner" to="/users" active-class="on">用户管理</router-link>
       </div>

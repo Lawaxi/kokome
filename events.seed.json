@@ -1,0 +1,2101 @@
+{
+  "events": [
+    {
+      "id": "2027-03-20-minor",
+      "date": "2027-03-20",
+      "level": "minor",
+      "title": "音乐节",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2027-01-08-major",
+      "date": "2027-01-08",
+      "level": "major",
+      "title": "见习魔女KOKOME两周年纪念公演「最闪耀的地方」",
+      "place": "",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RxTUQAyp4"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-minor",
+      "date": "2027-01-01",
+      "level": "minor",
+      "title": "新年路演",
+      "place": "成都印象城1楼",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Ryt438mRY"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-minor",
+      "date": "2026-12-31",
+      "level": "minor",
+      "title": "勝义場 · SHOUGIREN TIME",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rydmqaze7"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RyolnulHx"
+        }
+      ],
+      "place": "成都胜记冰室"
+    },
+    {
+      "id": "2026-12-26-minor",
+      "date": "2026-12-26",
+      "level": "minor",
+      "title": "糖分补充企划VOL.36",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RxAWe24Vk"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7486395503/RxB5A8pTS"
+        }
+      ],
+      "place": "成都麓湖水上剧场"
+    },
+    {
+      "id": "2026-12-24-minor",
+      "date": "2026-12-24",
+      "level": "minor",
+      "title": "白雪主题路演",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rx7dgxCp6"
+        }
+      ],
+      "place": "成都天府红7F舞台"
+    },
+    {
+      "id": "2026-12-19-minor",
+      "date": "2026-12-19",
+      "level": "minor",
+      "title": "⛓以̸̷暴̸̷制̸̷暴̸̷⛓",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RwzdBrJU3"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RwyfWlRfv"
+        }
+      ],
+      "place": "成都胜记冰室"
+    },
+    {
+      "id": "2026-12-12-minor",
+      "date": "2026-12-12",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2026-12-10-minor",
+      "date": "2026-12-10",
+      "level": "minor",
+      "title": "西域主题路演",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RumX9DHnZ"
+        }
+      ],
+      "place": "成都天府红7F舞台"
+    },
+    {
+      "id": "2026-12-06-minor",
+      "date": "2026-12-06",
+      "level": "minor",
+      "title": "SHOUGIREN TIME",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RuAZtgZk4"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RuqMtqYL6"
+        }
+      ],
+      "place": "成都胜记冰室"
+    },
+    {
+      "id": "2026-11-28-minor",
+      "date": "2026-11-28",
+      "level": "minor",
+      "title": "Nice Dream vol.02 ～蝶羽に眠る幻夢～",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RtnX5rWug"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/6988078086/Rtl9vhKEX"
+        }
+      ],
+      "place": "成都胜记冰室"
+    },
+    {
+      "id": "2026-11-25-minor",
+      "date": "2026-11-25",
+      "level": "minor",
+      "title": "小厨娘主题路演",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RsKGaArBe"
+        }
+      ],
+      "place": "成都奇谷米·次元街区"
+    },
+    {
+      "id": "2026-11-21-minor",
+      "date": "2026-11-21",
+      "level": "minor",
+      "title": "迷宫心中・Hare 生日演出",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rsnw23WI5"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RshWJuVky"
+        }
+      ],
+      "place": "成都胜记冰室"
+    },
+    {
+      "id": "2026-11-15-minor",
+      "date": "2026-11-15",
+      "level": "minor",
+      "title": "SHOUGIREN TIME",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RrkPNzlir"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RrdFoq2gG"
+        }
+      ],
+      "place": "成都胜记冰室"
+    },
+    {
+      "id": "2026-11-08-minor",
+      "date": "2026-11-08",
+      "level": "minor",
+      "title": "今站无料路演",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rq9rU4uKR"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-07-minor",
+      "date": "2026-11-07",
+      "level": "minor",
+      "title": "KazeNet · 小世生日演出",
+      "place": "成都麓湖水上剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rq6dBagIE"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/Rq05x7g0f"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-31-minor",
+      "date": "2026-10-31",
+      "level": "minor",
+      "title": "Nyako生日演出 · 万圣之夜",
+      "place": "",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2026-10-28-minor",
+      "date": "2026-10-28",
+      "level": "minor",
+      "title": "万圣节主题路演",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RojVoBC13"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-24-minor",
+      "date": "2026-10-24",
+      "level": "minor",
+      "title": "KazeNet · 白川莉奈rina生日演出",
+      "place": "成都麓湖生态城艺展中心",
+      "members": [
+        "qianqian",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Ro0LvEfeL"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/RnI3CmUl6"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-18-minor",
+      "date": "2026-10-18",
+      "level": "minor",
+      "title": "金冕君临 · 小师Sei生誕祭",
+      "place": "成都胜记冰室",
+      "members": [
+        "qianqian",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rn5hEbz5V"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RmXN8ct1h"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-10-minor",
+      "date": "2026-10-10",
+      "level": "minor",
+      "title": "老鹰画室晚风音乐节",
+      "place": "老鹰画室",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rl71m4Sj8"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-03-minor",
+      "date": "2026-10-03",
+      "level": "minor",
+      "title": "SHOUGIREN TIME",
+      "place": "成都胜记冰室",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RkPF9w6bF"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RkGN0zuSQ"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-01-minor",
+      "date": "2026-10-01",
+      "level": "minor",
+      "title": "绵阳DGY潮玩庆典",
+      "place": "绵阳富临大观园",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rkm0pdA8n"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-26-minor",
+      "date": "2026-09-26",
+      "level": "minor",
+      "title": "勝义場",
+      "place": "成都胜记冰室",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RjLskbDV7"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/RjJQzg2Td"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-24-major",
+      "date": "2026-09-24",
+      "level": "major",
+      "title": "阿花生日SP「中二病」",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RjsZoxCPL"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7753376008/RgzcjhMuZ"
+        },
+        {
+          "platform": "weibo",
+          "label": "团方总结",
+          "url": "https://weibo.com/6665190780/RjMDJmLfS"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-19-minor",
+      "date": "2026-09-19",
+      "level": "minor",
+      "title": "",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RiOa084m0"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-16-minor",
+      "date": "2026-09-16",
+      "level": "minor",
+      "title": "天府红周中路演",
+      "place": "成都天府红",
+      "members": [
+        "qianqian",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Ric22yGri"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-12-minor",
+      "date": "2026-09-12",
+      "level": "minor",
+      "title": "",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RhFyUEsPI"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-06-minor",
+      "date": "2026-09-06",
+      "level": "minor",
+      "title": "眠梦Hokkori、PoppeT初披露演出",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RgJrejlTB"
+        }
+      ]
+    },
+    {
+      "id": "2026-09-02-minor",
+      "date": "2026-09-02",
+      "level": "minor",
+      "title": "奇谷米周中路演",
+      "place": "成都奇谷米·次元街区",
+      "members": [
+        "qianqian",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RfLOHugez"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-29-minor",
+      "date": "2026-08-29",
+      "level": "minor",
+      "title": "勝义場",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RfxIn3YPu"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-23-minor",
+      "date": "2026-08-23",
+      "level": "minor",
+      "title": "椿晏、青山生日演出",
+      "place": "成都麓湖水上剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/ReuzPnc5V"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-19-minor",
+      "date": "2026-08-19",
+      "level": "minor",
+      "title": "七夕无料路演",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RdOwvnZ4M"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-16-minor",
+      "date": "2026-08-16",
+      "level": "minor",
+      "title": "勝义場",
+      "place": "成都今站购物中心负一楼舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rdo7LAEki"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/5331797924648770"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-12-minor",
+      "date": "2026-08-12",
+      "level": "minor",
+      "title": "天府红今站无料路演",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7351406485/RcLwvdE7w"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-06-minor",
+      "date": "2026-08-06",
+      "level": "minor",
+      "title": "今站天府红无料路演",
+      "place": "成都今站购物中心B1动漫A区舞台",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Rb3Gt40dl"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7351406485/Rb5OnbLQS"
+        }
+      ]
+    },
+    {
+      "id": "2026-08-02-minor",
+      "date": "2026-08-02",
+      "level": "minor",
+      "title": "",
+      "place": "成都量子介MAO Livehouse一号馆",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/RbeH7yi2E"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/5325400007770655"
+        }
+      ]
+    },
+    {
+      "id": "2026-07-26-minor",
+      "date": "2026-07-26",
+      "level": "minor",
+      "title": "勝义場",
+      "place": "成都不歪艺术空间Mini厅",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Ra92ydxUO"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/Ra31hB4NS"
+        }
+      ]
+    },
+    {
+      "id": "2026-07-24-minor",
+      "date": "2026-07-24",
+      "level": "minor",
+      "title": "梦迹YUMEATO暑期定期公演 LIVE Vol.04",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8305787461/R9K8XCxax"
+        }
+      ]
+    },
+    {
+      "id": "2026-07-18-minor",
+      "date": "2026-07-18",
+      "level": "minor",
+      "title": "奇谷米周末舞台",
+      "place": "成都奇谷米·次元街区",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji",
+        "tuzi"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R8X2E2XMx"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7610623081/R8CChv50X"
+        }
+      ]
+    },
+    {
+      "id": "2026-07-12-minor",
+      "date": "2026-07-12",
+      "level": "minor",
+      "title": "勝义場",
+      "place": "成都不歪艺术空间Pro厅",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R829ugMim"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/8298854445/R7Whhdf3q"
+        }
+      ]
+    },
+    {
+      "id": "2026-07-11-minor",
+      "date": "2026-07-11",
+      "level": "minor",
+      "title": "奇谷米无料路演",
+      "place": "成都奇谷米·次元街区",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R7JcBAuCh"
+        }
+      ]
+    },
+    {
+      "id": "2026-07-04-minor",
+      "date": "2026-07-04",
+      "level": "minor",
+      "title": "",
+      "place": "成都不歪艺术空间",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R6XQB3ccL"
+        }
+      ]
+    },
+    {
+      "id": "2026-06-27-minor",
+      "date": "2026-06-27",
+      "level": "minor",
+      "title": "",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R5Vc3x1Ef"
+        }
+      ]
+    },
+    {
+      "id": "2026-06-19-minor",
+      "date": "2026-06-19",
+      "level": "minor",
+      "title": "勝义場 · 端午场",
+      "place": "成都不歪艺术空间Pro厅",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "xueji"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R4Huxuybz"
+        }
+      ]
+    },
+    {
+      "id": "2026-06-13-minor",
+      "date": "2026-06-13",
+      "level": "minor",
+      "title": "KazeNet 19.0",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R3N7w74eK"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/R3Ef4nr7J"
+        }
+      ]
+    },
+    {
+      "id": "2026-06-06-minor",
+      "date": "2026-06-06",
+      "level": "minor",
+      "title": "KazeNet 18.0",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "moli",
+        "ahua",
+        "dengdeng",
+        "yunquan"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/R2ItFps3w"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/R2zECAjCM"
+        }
+      ]
+    },
+    {
+      "id": "2026-05-23-minor",
+      "date": "2026-05-23",
+      "level": "minor",
+      "title": "ZOO三周年纪念公演 · 星星生日SP",
+      "place": "成都正火艺术中心6号馆",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7140736398/QFVRJFotb"
+        }
+      ]
+    },
+    {
+      "id": "2026-05-16-minor",
+      "date": "2026-05-16",
+      "level": "minor",
+      "title": "初夏序夜 fes.1",
+      "place": "成都不歪LIVE·Pro厅",
+      "members": [
+        "ahua",
+        "dengdeng",
+        "yunquan"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QFcShuL4T"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7858901904/QETGc1tYp"
+        }
+      ]
+    },
+    {
+      "id": "2026-05-10-minor",
+      "date": "2026-05-10",
+      "level": "minor",
+      "title": "Unfake毕业演出",
+      "place": "成都不歪LIVE·Mini厅",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "yunquan"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QEA083eJ2"
+        }
+      ]
+    },
+    {
+      "id": "2026-05-08-minor",
+      "date": "2026-05-08",
+      "level": "minor",
+      "title": "「心跳与共」「潮汐ロック」无料新曲首发会",
+      "place": "成都奇谷米·次元街区",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng",
+        "yunquan"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QDPStFQNE"
+        }
+      ]
+    },
+    {
+      "id": "2026-05-02-minor",
+      "date": "2026-05-02",
+      "level": "minor",
+      "title": "KazeNet 15.0",
+      "place": "成都今站购物中心动漫A区舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QDmpbCmY0"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/QDfuJBtp1"
+        }
+      ]
+    },
+    {
+      "id": "2026-04-25-minor",
+      "date": "2026-04-25",
+      "level": "minor",
+      "title": "KazeNet 13.0",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QCgoi5Z55"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/QCaRBbaVh"
+        }
+      ]
+    },
+    {
+      "id": "2026-04-19-minor",
+      "date": "2026-04-19",
+      "level": "minor",
+      "title": "火令时 vol.1 · Hoshiro生诞祭 & 成都UFO三周年暨毕业礼",
+      "place": "成都不歪艺术空间Pro厅",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QBhGjsBby"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7833142859/QBcXg3GB8"
+        }
+      ]
+    },
+    {
+      "id": "2026-04-11-minor",
+      "date": "2026-04-11",
+      "level": "minor",
+      "title": "Symbiosis共生 vol.27 · IVY生诞 & NeonNight一周年",
+      "place": "成都正火艺术中心6号馆",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QzZd5eGxj"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7937823551/QzxSWEBWQ"
+        }
+      ]
+    },
+    {
+      "id": "2026-04-08-minor",
+      "date": "2026-04-08",
+      "level": "minor",
+      "title": "周中Minilive「加不加班？」摩多魔多小专场",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QzHjef3zs"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7962270057/QzGSsselz"
+        }
+      ]
+    },
+    {
+      "id": "2026-04-06-minor",
+      "date": "2026-04-06",
+      "level": "minor",
+      "title": "KazeNet 10.0",
+      "place": "成都天府红7F舞台",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Qzlvx9BpX"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995648699/Qz4j6i3re"
+        }
+      ]
+    },
+    {
+      "id": "2026-03-28-minor",
+      "date": "2026-03-28",
+      "level": "minor",
+      "title": "Symbiosis共生 vol.26 · Fascia受受生诞",
+      "place": "成都正火艺术中心6号馆",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QxSl52RsQ"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7937823551/QxBWvCtQE"
+        }
+      ]
+    },
+    {
+      "id": "2026-03-21-minor",
+      "date": "2026-03-21",
+      "level": "minor",
+      "title": "StarCandy FES 11.0 ×「いい夢見てね」团子Maruru生诞祭",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Qwx3yiZMb"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7888575400/QwtPa6T5o"
+        }
+      ]
+    },
+    {
+      "id": "2026-03-14-minor",
+      "date": "2026-03-14",
+      "level": "minor",
+      "title": "ZOO.32 × idol unity · 白色情人节主题公演",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QvJrJ3pte"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7140736398/Qvt13r4wg"
+        }
+      ]
+    },
+    {
+      "id": "2026-03-07-minor",
+      "date": "2026-03-07",
+      "level": "minor",
+      "title": "StarNight FES · Strawberry Fantasia · 句句生诞祭、茉莉生日SP、等等初舞台",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "dengdeng"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QuHV28rxm"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7989879715/QuwMpBhHZ"
+        }
+      ]
+    },
+    {
+      "id": "2026-02-11-minor",
+      "date": "2026-02-11",
+      "level": "minor",
+      "title": "蛇年封箱路演",
+      "place": "成都奇谷米·次元街区",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "yunquan"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Qr2FUhIK2"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7610623081/Qr1P61r5J"
+        }
+      ]
+    },
+    {
+      "id": "2026-02-08-minor",
+      "date": "2026-02-08",
+      "level": "minor",
+      "title": "雪月花时 Vol.3 ～冴子Saeko 生日Special Part～",
+      "place": "成都不歪LIVE",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "juju"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Qqi3l9Htl"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7987448968/Qq7JnqQKY"
+        }
+      ]
+    },
+    {
+      "id": "2026-02-01-minor",
+      "date": "2026-02-01",
+      "level": "minor",
+      "title": "偶联公演 VOL.37",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua",
+        "juju"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QpmXZt91w"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/QpcsOa9c2"
+        }
+      ]
+    },
+    {
+      "id": "2026-01-30-minor",
+      "date": "2026-01-30",
+      "level": "minor",
+      "title": "奇谷米无料路演",
+      "place": "成都奇谷米·次元街区",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QoT0KBGeW"
+        }
+      ]
+    },
+    {
+      "id": "2026-01-24-minor",
+      "date": "2026-01-24",
+      "level": "minor",
+      "title": "偶联公演 VOL.35",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QojC7nwaJ"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/QnZsXw2M0"
+        }
+      ]
+    },
+    {
+      "id": "2026-01-17-minor",
+      "date": "2026-01-17",
+      "level": "minor",
+      "title": "Symbiosis共生 vol.25 · Boku生诞祭",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Qn6iVwsFK"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7937823551/QmVKPBcD5"
+        }
+      ]
+    },
+    {
+      "id": "2026-01-10-minor",
+      "date": "2026-01-10",
+      "level": "minor",
+      "title": "ZOO.31 × idol unity · All Animals 小动物主题公演",
+      "place": "成都红仓·偶联剧场",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/Qm9UE50yT"
+        },
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7140736398/Qm1otCZnx"
+        }
+      ]
+    },
+    {
+      "id": "2026-01-03-minor",
+      "date": "2026-01-03",
+      "level": "minor",
+      "title": "奇谷米元旦路演",
+      "place": "成都奇谷米·次元街区",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "团方宣发",
+          "url": "https://weibo.com/6665190780/QleZUia92"
+        }
+      ]
+    },
+    {
+      "id": "2025-12-31-minor",
+      "date": "2025-12-31",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-12-20-minor",
+      "date": "2025-12-20",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-12-06-minor",
+      "date": "2025-12-06",
+      "level": "minor",
+      "title": "",
+      "place": "重庆",
+      "members": [
+        "ahua"
+      ],
+      "links": []
+    },
+    {
+      "id": "2025-11-23-major",
+      "date": "2025-11-23",
+      "level": "major",
+      "title": "魔女前夜 Vol.4 · 见习魔女一周年「原点」",
+      "place": "成都",
+      "members": [
+        "qianqian",
+        "moli",
+        "ahua"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "事务所宣发",
+          "url": "https://weibo.com/7753376008/5231198118873297"
+        },
+        {
+          "platform": "weibo",
+          "label": "团方总结",
+          "url": "https://weibo.com/6665190780/QfFsjd2Zs"
+        }
+      ]
+    },
+    {
+      "id": "2025-11-22-major",
+      "date": "2025-11-22",
+      "level": "major",
+      "title": "魔女前夜 Vol.3 · 千千、云犬、kana 生日SP",
+      "place": "成都",
+      "members": [
+        "qianqian",
+        "yunquan"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "事务所宣发",
+          "url": "https://weibo.com/7753376008/5228625035001902"
+        },
+        {
+          "platform": "weibo",
+          "label": "团方总结",
+          "url": "https://weibo.com/6665190780/QfFsjd2Zs"
+        }
+      ]
+    },
+    {
+      "id": "2025-10-31-minor",
+      "date": "2025-10-31",
+      "level": "minor",
+      "title": "IDOL UNITY 偶联公演 VOL.25 Halloween LIVE",
+      "place": "成都红仓·偶联剧场",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/5226485696960898"
+        }
+      ]
+    },
+    {
+      "id": "2025-10-12-minor",
+      "date": "2025-10-12",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-10-05-minor",
+      "date": "2025-10-05",
+      "level": "minor",
+      "title": "首次远征",
+      "place": "",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-10-04-minor",
+      "date": "2025-10-04",
+      "level": "minor",
+      "title": "首次远征",
+      "place": "",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-10-01-minor",
+      "date": "2025-10-01",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-09-20-minor",
+      "date": "2025-09-20",
+      "level": "minor",
+      "title": "偶联公演 vol.17 · 爱月撤灯 白川莉奈rina生日SP",
+      "place": "成都红仓·偶联剧场",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/5211562609480513"
+        }
+      ]
+    },
+    {
+      "id": "2025-09-13-minor",
+      "date": "2025-09-13",
+      "level": "minor",
+      "title": "「爱恋梦境」The Love Dream vol.01 · XwX生日SP",
+      "place": "重庆摩登天空",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7879928465/5208315580647947"
+        }
+      ]
+    },
+    {
+      "id": "2025-09-06-minor",
+      "date": "2025-09-06",
+      "level": "minor",
+      "title": "Symbiosis共生 vol.19 · Yusaki生日SP",
+      "place": "成都红仓·偶联剧场",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7937823551/5204283839742969"
+        }
+      ]
+    },
+    {
+      "id": "2025-08-30-minor",
+      "date": "2025-08-30",
+      "level": "minor",
+      "title": "偶联公演 & 雪月花时 Vol.1 · Ayaka & 小绘生日SP",
+      "place": "成都红仓·偶联剧场",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7987448968/5203544095067474"
+        }
+      ]
+    },
+    {
+      "id": "2025-08-23-minor",
+      "date": "2025-08-23",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-08-16-minor",
+      "date": "2025-08-16",
+      "level": "minor",
+      "title": "偶联公演 vol.10 · 糖霜绮梦 椿晏chuchu生日SP",
+      "place": "成都红仓·偶联剧场",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/5198960156742845"
+        }
+      ]
+    },
+    {
+      "id": "2025-08-02-minor",
+      "date": "2025-08-02",
+      "level": "minor",
+      "title": "IDOL UNITY 偶像联合 VOL.6",
+      "place": "成都红仓·偶联剧场",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/5193828245179216"
+        }
+      ]
+    },
+    {
+      "id": "2025-07-20-major",
+      "date": "2025-07-20",
+      "level": "major",
+      "title": "魔女前夜「情书」· 初代生日演出",
+      "place": "成都西村Live",
+      "members": [
+        "moli",
+        "chudai"
+      ],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7753376008/5187281128524137"
+        }
+      ]
+    },
+    {
+      "id": "2025-07-19-minor",
+      "date": "2025-07-19",
+      "level": "minor",
+      "title": "Selene & Starships FES 2.0 ·「一芯一怡」小芯Kokoro & 小怡Kawa生日SP",
+      "place": "成都MAO Livehouse Live厅",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7995700827/5188617188149776"
+        }
+      ]
+    },
+    {
+      "id": "2025-07-12-minor",
+      "date": "2025-07-12",
+      "level": "minor",
+      "title": "IDOL UNITY · Hoshiking vol.1",
+      "place": "成都天府红7F舞台",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/5744529155/5186218162654846"
+        }
+      ]
+    },
+    {
+      "id": "2025-07-05-minor",
+      "date": "2025-07-05",
+      "level": "minor",
+      "title": "零号共识 vol.1.0",
+      "place": "成都天府红7F不歪LIVE",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7925347861/5181040561752787"
+        }
+      ]
+    },
+    {
+      "id": "2025-06-28-minor",
+      "date": "2025-06-28",
+      "level": "minor",
+      "title": "Mask Matrix × A.M.P vol.2 Unknown · Karina & Shizume生日SP",
+      "place": "成都西村Live",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7971009370/5179581816642120"
+        }
+      ]
+    },
+    {
+      "id": "2025-06-01-minor",
+      "date": "2025-06-01",
+      "level": "minor",
+      "title": "StarCandy FES 4.0 ×「私たちの約束」鼠条Kyuko生诞祭",
+      "place": "成都MAO Livehouse Live厅",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7888575400/5171715064725966"
+        }
+      ]
+    },
+    {
+      "id": "2025-05-31-minor",
+      "date": "2025-05-31",
+      "level": "minor",
+      "title": "魔境LIVE 成都端午特别公演",
+      "place": "成都天府红7F不歪LIVE",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7921113564/5168715180280032"
+        }
+      ]
+    },
+    {
+      "id": "2025-05-24-major",
+      "date": "2025-05-24",
+      "level": "major",
+      "title": "魔女前夜 Vol.1",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-05-17-minor",
+      "date": "2025-05-17",
+      "level": "minor",
+      "title": "Summer Idol Live Vol.03 · 汐梨生日SP",
+      "place": "重庆ModernSkyLAB",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7789849623/5167023000918164"
+        }
+      ]
+    },
+    {
+      "id": "2025-05-01-minor",
+      "date": "2025-05-01",
+      "level": "minor",
+      "title": "Symbiosis共生 vol.16 · コウモリのお守り towa生日Special",
+      "place": "成都西村Live",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7937823551/5156367737293719"
+        }
+      ]
+    },
+    {
+      "id": "2025-04-26-minor",
+      "date": "2025-04-26",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-04-19-minor",
+      "date": "2025-04-19",
+      "level": "minor",
+      "title": "AF偶像瞬间 × Stardust Vol.17 · 小悠Yuuri生日SP",
+      "place": "成都福馆Full House二号厅",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7907211929/5152886329971653"
+        }
+      ]
+    },
+    {
+      "id": "2025-04-13-minor",
+      "date": "2025-04-13",
+      "level": "minor",
+      "title": "RYUSEI IDOL FES vol.15 · 燕子Nano生日SP",
+      "place": "成都福馆Full House二号厅",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7890648982/5151490902855326"
+        }
+      ]
+    },
+    {
+      "id": "2025-04-05-minor",
+      "date": "2025-04-05",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-04-04-minor",
+      "date": "2025-04-04",
+      "level": "minor",
+      "title": "Summer Idol Live Vol.02",
+      "place": "重庆MAO Livehouse",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7789849623/5148500787466183"
+        }
+      ]
+    },
+    {
+      "id": "2025-03-22-minor",
+      "date": "2025-03-22",
+      "level": "minor",
+      "title": "RYUSEI IDOL FES vol.14 · 水汽Suiki生日SP",
+      "place": "成都天府红7F不歪LIVE",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7890648982/5145208299718370"
+        }
+      ]
+    },
+    {
+      "id": "2025-03-09-minor",
+      "date": "2025-03-09",
+      "level": "minor",
+      "title": "花火project X Vol.1",
+      "place": "成都福馆Full House二号厅",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7962358865/5139454911583027"
+        }
+      ]
+    },
+    {
+      "id": "2025-03-08-minor",
+      "date": "2025-03-08",
+      "level": "minor",
+      "title": "StarCandy FES 2.0",
+      "place": "成都天府红7F不歪LIVE",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7888575400/5138413805372468"
+        }
+      ]
+    },
+    {
+      "id": "2025-03-01-minor",
+      "date": "2025-03-01",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-02-28-minor",
+      "date": "2025-02-28",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-02-16-minor",
+      "date": "2025-02-16",
+      "level": "minor",
+      "title": "",
+      "place": "成都",
+      "members": [],
+      "links": []
+    },
+    {
+      "id": "2025-02-15-major",
+      "date": "2025-02-15",
+      "level": "major",
+      "title": "魔女前夜 Vol.0 · 情人节 & 见习魔女百日SP",
+      "place": "成都MAO Livehouse",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7753376008/5127790552155287"
+        }
+      ]
+    },
+    {
+      "id": "2025-01-17-minor",
+      "date": "2025-01-17",
+      "level": "minor",
+      "title": "AF偶像瞬间 × Stardust Vol.14 · 饼饼Momoya生日SP & 眼镜主题Live",
+      "place": "成都天府红7F不歪LIVE",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7907211929/5119425440646894"
+        }
+      ]
+    },
+    {
+      "id": "2025-01-12-minor",
+      "date": "2025-01-12",
+      "level": "minor",
+      "title": "Symbiosis共生 vol.13 · Boku生日SP",
+      "place": "成都福馆Full House二号厅",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7937823551/5119188935120764"
+        }
+      ]
+    },
+    {
+      "id": "2025-01-04-minor",
+      "date": "2025-01-04",
+      "level": "minor",
+      "title": "浮岛FOO IDOL LIVE Vol.03 · Ayane想想生日SP",
+      "place": "重庆 VOX LIVEHOUSE",
+      "members": [],
+      "links": [
+        {
+          "platform": "weibo",
+          "label": "主办方原帖",
+          "url": "https://weibo.com/7899307524/5114798060867477"
+        }
+      ]
+    }
+  ]
+}

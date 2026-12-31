@@ -6,7 +6,7 @@ from xml.etree.ElementTree import ParseError
 from core import *
 
 archive = Blueprint("archive", __name__, url_prefix="/api")
-BASE = "SELECT bvid,title,CAST(live_date AS CHAR) AS date,CAST(start_time AS CHAR) AS start_time,participants,has_other,mc_topic,special_topics,notes,parts,revision FROM videos"
+BASE = "SELECT bvid,title,CAST(live_date AS CHAR) AS date,CAST(start_time AS CHAR) AS start_time,participants,has_other,mc_topic,special_topics,notes,parts,revision, EXISTS (SELECT 1 FROM subtitle_sets t JOIN subtitles s ON s.track=t.id WHERE t.bvid=videos.bvid AND t.status='complete') AS has_subtitles FROM videos"
 
 
 def video_list(b=None):
@@ -22,6 +22,7 @@ def video_list(b=None):
         cats.setdefault(c["bvid"], []).append(c["code"])
     for r in rows:
         r.update(
+            has_subtitles=bool(r["has_subtitles"]),
             categories=cats.get(r["bvid"], []),
             has_other=None if r["has_other"] is None else bool(r["has_other"]),
         )
@@ -136,6 +137,19 @@ def videos():
     return dict(items=video_list())
 
 
+@archive.post("/videos/<b>/delete")
+@owner
+def delete_video(b):
+    args = (bv(b),)
+    row = one("SELECT revision FROM videos WHERE bvid=%s FOR UPDATE", args)
+    require(request.get_json()["revision"] == row["revision"], "资料已变化，请刷新后再删除", 409)
+    sql("DELETE s FROM subtitles s JOIN subtitle_sets t ON t.id=s.track WHERE t.bvid=%s", args)
+    sql("DELETE FROM subtitle_sets WHERE bvid=%s", args)
+    sql("DELETE FROM video_categories WHERE bvid=%s", args)
+    sql("DELETE FROM videos WHERE bvid=%s", args)
+    return dict(ok=True)
+
+
 @archive.post("/videos/import")
 @owner
 def initial():
@@ -166,6 +180,7 @@ def export():
     require(items and (not select or len(items) == len(select)), "没有匹配的视频")
     for v in items:
         v.pop("revision")
+        v.pop("has_subtitles")
         v["category"] = v["categories"][0] if v["categories"] else "other"
     return Response(
         dump(dict(schema="jxmn.videos.v1", videos=items)),

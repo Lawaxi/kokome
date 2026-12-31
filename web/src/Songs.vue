@@ -1,4 +1,5 @@
 <script setup>
+import { siNeteasecloudmusic } from 'simple-icons'
 import { computed, ref, onUnmounted } from 'vue'
 import { Play, Pause } from 'lucide-vue-next'
 import { songs } from './data'
@@ -106,7 +107,7 @@ onUnmounted(() => { pending?.abort(); audio.pause(); cancelAnimationFrame(frame)
               </div>
             </div>
           </template>
-          <a :href="s.url" target="_blank" rel="noopener" class="netease" aria-label="网易云音乐"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor"/><path fill="none" stroke="white" stroke-width="2.25" stroke-linecap="round" d="M19 5c-6 0-3 8-2 11 2 6-5 7-6 2-1-6 9-10 13-4 5 8-6 16-14 10C4 20 5 12 11 9"/></svg></a>
+          <a :href="s.url" target="_blank" rel="noopener" class="netease" aria-label="网易云音乐"><svg viewBox="-6 -6 36 36" aria-hidden="true"><circle cx="12" cy="12" r="18" fill="currentColor" /><path :d="siNeteasecloudmusic.path" fill="white" /></svg></a>
         </div>
       </li>
     </ol>

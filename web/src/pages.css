@@ -108,8 +108,8 @@
 @media(min-width:761px) and (min-aspect-ratio:1001/1000){.one .portrait img{width:112%;margin:0 -6%;max-height:80%}}
 .page.songs{scrollbar-width:none}
 .page.songs::-webkit-scrollbar{display:none}
-.info .netease{display:inline-grid;place-items:center;width:32px;height:32px;color:#e53543}
-.netease svg{width:24px;height:24px}
+.info .netease{display:inline-grid;place-items:center;width:22px;height:22px;color:#d43c33}
+.netease svg{width:22px;height:22px}
 
 .home5 .office-logo{display:block;align-self:center;flex:none;width:112px;height:auto;margin:3px auto 0}
 .home5 h1{margin:3px 0 4px}

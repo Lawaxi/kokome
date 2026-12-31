@@ -9,6 +9,7 @@ import {
   Download,
   Plus,
   Shuffle,
+  Trash2,
   ChevronRight,
   Clock3,
   Play,
@@ -163,6 +164,21 @@ async function importVideos(e) {
     e.target.value = ''
   }
 }
+const deleting = ref(false)
+async function removeVideo(v) {
+  if (deleting.value || !window.confirm(`删除站内录播「${title(v)}」？\n${v.date || ''}  ${v.bvid}\n关联字幕和直播弹幕将一并删除，无法撤销。`)) return
+  deleting.value = true
+  try {
+    await api('/videos/' + v.bvid + '/delete', { revision: v.revision })
+    picked.value = picked.value.filter(id => id !== v.bvid)
+    waiting.delete(v.bvid)
+    state.videos = state.videos.filter(item => item.bvid !== v.bvid)
+    results.value = results.value.filter(item => item.bvid !== v.bvid)
+    await Promise.all([observe(), search()])
+  } finally {
+    deleting.value = false
+  }
+}
 </script>
 <template>
   <div class="home" :class="{ searching }">
@@ -223,7 +239,7 @@ async function importVideos(e) {
             <input type="checkbox" v-if="owner" :value="v.bvid" v-model="picked" :aria-label="v.bvid" />
             <router-link :to="'/watch/' + v.bvid"
               ><div class="vtop">
-                <b>{{ title(v) }}</b>
+                <span class="video-heading"><b>{{ title(v) }}</b><span v-if="v.has_subtitles" class="sub-label">字幕</span></span>
                 <p><Clock3 />{{ total(v) ? format(total(v)) : '—' }}</p>
               </div>
               <div class="meta">
@@ -232,6 +248,8 @@ async function importVideos(e) {
                 ><span v-if="v.parts.length > 1">{{ v.parts.length }} P</span><ChevronRight /></div>
               <Attendance :video="v" />
             </router-link>
+            <button v-if="owner" type="button" class="icon remove-video" :disabled="deleting"
+              :aria-label="'删除录播 ' + v.bvid" @click="removeVideo(v)"><Trash2 /></button>
           </div>
           <SiteCredit />
         </div>
