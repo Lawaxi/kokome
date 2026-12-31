@@ -1,4 +1,5 @@
 <script setup>
+import { setPageTitle } from './pageTitle'
 import Attendance from './Attendance.vue'
 import { ref, computed, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -60,6 +61,11 @@ const follow = ref(true),
 const from = ref(format(start.value, true)),
   to = ref(format(start.value + 30, true)),
   pick = ref(null)
+watch([video, pg], ([v, page]) => {
+  if (!v || route.params.bv !== bv) return
+  const name = v.title?.trim() || '直播回放'
+  setPageTitle([v.date || (!v.title && bv), name, v.parts?.length > 1 && 'P' + page].filter(Boolean).join(' · '))
+}, { deep: false })
 const tracks = computed(() => video.value?.tracks || [])
 const selected = computed(() => tracks.value.find((t) => t.id === track.value))
 const rows = computed(() => (track.value ? lines.value : chat.value))
@@ -149,6 +155,7 @@ function page(n) {
   if (n === pg.value) return
   targetSeq.value = null
   pg.value = n
+  router.replace({ query: { ...route.query, p: String(n), seq: undefined, t: undefined } })
   start.value = current.value = 0
   from.value = '00:00:00'
   to.value = '00:00:30'
@@ -326,8 +333,8 @@ async function goIssue(n) {
         </div>
       </div>
       <Attendance :video="video" />
-      <div class="details" v-if="video.special_topics.length || video.mc_topic">
-        {{ video.special_topics.join(' · ') }} <span v-if="video.mc_topic">MC · {{ video.mc_topic }}</span>
+      <div class="details" v-if="video.special_topics?.length || video.mc_topic">
+        {{ video.special_topics?.join(' · ') }} <span v-if="video.mc_topic">MC · {{ video.mc_topic }}</span>
       </div>
       <section class="glass cutter">
         <h3><Scissors />制作切片</h3>
