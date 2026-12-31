@@ -1,11 +1,9 @@
-"""文件操作仅接受库中的视频。合并与预览的中间产物不参与扫描。"""
+"""文件操作仅接受库中的视频。合并的中间产物不参与扫描。"""
 
 import json
 import os
 import re
 import subprocess
-import threading
-import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -238,74 +236,3 @@ def clip(path, output, start, end, exact=False):
         ):
             raise ValueError("切片轨道或时长异常")
         os.link(target, output)
-
-
-def preview_file(path, cache, force=False):
-    import hashlib
-    stat = path.stat()
-    identity = f"{path}:{stat.st_mtime_ns}:{stat.st_size}:{force}"
-    return cache / (hashlib.sha256(identity.encode()).hexdigest() + ".mp4")
-
-
-def build_preview(path, dest, force, guard):
-    with guard:
-        try:
-            for old in dest.parent.glob("*.mp4"):
-                if old.stat().st_mtime < time.time() - 7200:
-                    old.unlink(missing_ok=True)
-            with TemporaryDirectory(dir=dest.parent) as folder:
-                out = Path(folder) / "view.mp4"
-                tracks, _ = inspect(path)
-                v = tracks.get("video", {})
-                audio = tracks.get("audio", {})
-                if not v and not audio:
-                    raise ValueError("没有音视频轨道")
-                args = ["-i", path, "-map", "0:v:0?", "-map", "0:a:0?"]
-                if v and (force or v.get("codec_name") != "h264" or v.get("pix_fmt") not in ("yuv420p", "yuvj420p")):
-                    args += ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
-                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-threads", "3"]
-                else:
-                    args += ["-c:v", "copy"]
-                if audio and (force or audio.get("codec_name") != "aac"):
-                    args += ["-c:a", "aac", "-ac", "2", "-b:a", "160k"]
-                else:
-                    args += ["-c:a", "copy"]
-                command(args + ["-movflags", "+faststart", out])
-                if preview_file(path, dest.parent, force) != dest:
-                    raise ValueError("录播文件仍在变化，请停录后重试")
-                out.replace(dest)
-        except Exception as exc:
-            msg = "无法生成预览，请检查 FFmpeg 和录播文件"
-            if isinstance(exc, ValueError) and str(exc).startswith(("录播文件仍", "无法读取视频")):
-                msg = str(exc)
-            dest.with_suffix(".error").write_text(msg, encoding="utf8")
-
-
-def prepare_preview(path, cache, force, start):
-    import fcntl
-    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
-    dest = preview_file(path, cache, force)
-    if dest.is_file():
-        os.utime(dest, None)
-        return "ready"
-    error = dest.with_suffix(".error")
-    guard = (cache / "preview.lock").open("a")
-    try:
-        fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        guard.close()
-        return "working"
-    try:
-        if dest.is_file():
-            return "ready"
-        if not start:
-            if error.is_file():
-                raise ValueError(error.read_text(encoding="utf8"))
-            return "idle"
-        error.unlink(missing_ok=True)
-        threading.Thread(target=build_preview, args=(path, dest, force, guard), daemon=True).start()
-        guard = None
-        return "working"
-    finally:
-        if guard is not None:
-            guard.close()

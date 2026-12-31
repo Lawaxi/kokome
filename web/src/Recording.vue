@@ -72,46 +72,9 @@ onMounted(() => {
     if (desktop.value && editor.value && !document.hidden && tab.value <= 1) progress().catch(fail)
   }, 4000)
 })
-const source = ref(''),
-  hint = ref(''),
-  converting = ref(false)
-let seq = 0,
-  previewTimer
-async function prepareVideo(force = false) {
-  const id = ++seq
-  clearTimeout(previewTimer)
-  const f = preview.value
-  source.value = ''
-  converting.value = true
-  hint.value = force ? '正在生成兼容预览…' : '正在准备预览…'
-  async function check(start) {
-    try {
-      const result = await api(prefix + '/preview', { ref: f.ref, force, start })
-      if (id !== seq) return
-      if (result.state === 'ready') {
-        source.value = url(f) + '&preview=' + (force ? 'compat' : 'copy')
-        hint.value = ''
-        converting.value = false
-      } else previewTimer = setTimeout(() => check(result.state === 'idle'), 1500)
-    } catch (e) {
-      if (id === seq) {
-        hint.value = e.message
-        converting.value = false
-      }
-    }
-  }
-  await check(true)
-}
-function videoError() {
-  if (!source.value) return
-  hint.value = '当前格式无法播放，可生成兼容预览或下载原文件'
-}
+const source = ref('')
 function close() {
-  seq++
-  clearTimeout(previewTimer)
   source.value = ''
-  hint.value = ''
-  converting.value = false
   draft.value = null
 }
 onUnmounted(() => {
@@ -135,19 +98,18 @@ function open(op, files) {
     files: files.map((x) => x.ref),
     start: '',
     end: '',
-    exact: op === 'clip' && f.xml,
+    exact: false,
   }
   preview.value = f
   if (op === 'clip') {
-    if (/\.(mp4|m4v|webm)$/i.test(f.name)) source.value = url(f)
-    else prepareVideo()
+    source.value = /\.mp4$/i.test(f.name) ? url(f) : ''
   }
 }
 async function run(d) {
   if (busy.value) return
   busy.value = true
   try {
-    const job = await api(prefix + '/run', d)
+    const job = await api(prefix + '/run', d.op === 'clip' && !owner.value ? { ...d, exact: false } : d)
     jobs.value = [job, ...jobs.value.filter((j) => j.id !== job.id)]
     close()
     if (d.op !== 'retry') chosen.value = []
@@ -255,12 +217,9 @@ const size = (b) =>
             controls
             playsinline
             preload="metadata"
-            @error="videoError"
           ></video>
-          <small v-if="hint">{{ hint }}</small>
           <div class="bar">
-            <button type="button" :disabled="converting" @click="prepareVideo(true)">兼容预览</button
-            ><a :href="url(preview) + '&download=1'">下载原文件</a>
+            <a :href="url(preview) + '&download=1'">下载原文件</a>
           </div>
           <div v-for="key in ['start', 'end']" :key="key" class="bar">
             <label>{{ key === 'start' ? '起点' : '终点' }}<input v-model="draft[key]" /></label
@@ -268,7 +227,7 @@ const size = (b) =>
               取当前时间
             </button>
           </div>
-          <label class="tick"><input type="checkbox" v-model="draft.exact" />精确切片 · 重新编码</label>
+          <label v-if="owner" class="tick"><input type="checkbox" v-model="draft.exact" />重新编码</label>
         </template>
         <template v-else
           ><div v-for="(f, i) in draft.files" :key="f">

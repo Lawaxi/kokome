@@ -13,6 +13,7 @@ CAST = {
     "moli": "茉",
     "ahua": "花",
     "dengdeng": "等",
+    "xueji": "姬",
     "chenzai": "",
     "camera": "",
 }
@@ -119,28 +120,13 @@ def files():
     )
 
 
-@recording.post("/preview")
-@editor
-def preview():
-    path = resolve(request.json["ref"])
-    try:
-        state = media.prepare_preview(path, cfg.WORK / ".preview",
-                                      request.json.get("force") is True,
-                                      request.json.get("start") is True)
-    except ValueError as exc:
-        raise Problem(str(exc), 422) from exc
-    return dict(state=state)
-
-
 @recording.get("/file")
 @editor
 def view():
     p = resolve(request.args["ref"])
     download = request.args.get("download") == "1"
-    if not download and request.args.get("preview") in ("copy", "compat"):
-        p = media.preview_file(p, cfg.WORK / ".preview", request.args["preview"] == "compat")
-        require(p.is_file(), "预览已失效，请重新打开", 404)
-    mime = {".mp4": "video/mp4", ".m4v": "video/mp4", ".webm": "video/webm"}
+    require(download or p.suffix.lower() == ".mp4", "仅支持 MP4 在线预览", 415)
+    mime = {".mp4": "video/mp4"}
     res = send_file(p, conditional=True, as_attachment=download, mimetype=mime.get(p.suffix.lower()))
     res.headers["Accept-Ranges"] = "bytes"
     res.headers["Cache-Control"] = "private, no-store"
@@ -326,7 +312,7 @@ def run():
                 uid=user()["id"],
                 files=refs,
                 name=paths[0].name,
-                exact=bool(data.get("exact")),
+                exact=user()["role"] == "owner" and data.get("exact") is True,
                 start=data.get("start", ""),
                 end=data.get("end", ""),
             )
@@ -352,7 +338,7 @@ def run():
                 cwd=cfg.ROOT,
                 pass_fds=(fp.fileno(),),
                 start_new_session=True,
-                stdout=subprocess.DEVNULL,
+                stdout=log,
                 stderr=log,
             )
     return public(job)
@@ -427,7 +413,7 @@ def passport(action, **params):
         response = requests.get(
             "https://passport.bilibili.com/x/passport-login/web/qrcode/" + action,
             headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.bilibili.com/"},
-            params=params, timeout=10, allow_redirects=False,
+            timeout=10, **({"params": params} if params else {}),
         )
     except requests.RequestException as exc:
         raise Problem(f"{stage}失败 · {type(exc).__name__}", 502) from exc
@@ -477,19 +463,16 @@ def poll():
         return dict(done=False, scanned=code == 86090)
     require(code != 86038, "二维码已过期，请刷新二维码")
     require(code == 0, f"查询扫码状态失败 · B 站 {code}", 502)
-    values = r.cookies.get_dict()
-    info = data.get("cookie_info")
-    if isinstance(info, dict) and isinstance(info.get("cookies"), list):
-        for c in info["cookies"]:
-            if isinstance(c, dict) and c.get("name") and c.get("value"):
-                values[c["name"]] = c["value"]
-    require(values.get("SESSDATA") and values.get("bili_jct"), "扫码未返回投稿凭据", 502)
-    save_cookies([dict(name=k, value=v) for k,v in values.items()], data.get("access_token", ""))
+    info = data.get("cookie_info", {})
+    if not info.get("cookies"):
+        flat = r.cookies.get_dict()
+        info = {"cookies": [{"name": k, "value": v} for k, v in flat.items()]}
+    save_cookies(info["cookies"], data.get("access_token", ""), info=info)
     session.pop("bili_qr", None)
     return dict(done=True)
 
 
-def save_cookies(cookies, token=""):
+def save_cookies(cookies, token="", info=None):
     import tempfile
 
     prepare()
@@ -498,7 +481,7 @@ def save_cookies(cookies, token=""):
         f.write(
             dump(
                 dict(
-                    cookie_info=dict(cookies=cookies),
+                    cookie_info=info if info is not None else dict(cookies=cookies),
                     access_token=token,
                 )
             ).encode()
@@ -519,31 +502,36 @@ def account():
             session.pop("bili_qr", None)
         return dict(logged=False)
     if change:
-        values = {k: text(request.json.get(k, ""), 2048)
-                  for k in ("SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5")}
-        require(all(not re.search(r"[;\s]", v) and v.isascii() for v in values.values()), "Cookie 格式错误")
-    elif cfg.COOKIES.is_file():
-        try:
-            raw = json.loads(cfg.COOKIES.read_text("utf-8-sig"))
-            values = raw.get("cookies") or {c["name"]: c["value"] for c in raw["cookie_info"]["cookies"]}
-            if not isinstance(values, dict) or not values.get("SESSDATA"):
-                return dict(logged=False)
-        except (KeyError, TypeError, ValueError, AttributeError):
-            return dict(logged=False)
-    else:
+        required = ["SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5"]
+        for k in required:
+            require(request.json.get(k), f"缺少字段：{k}")
+        save_cookies([dict(name=k, value=request.json[k]) for k in required],
+                     request.json.get("access_token", ""))
+        session.pop("bili_qr", None)
+    if not cfg.COOKIES.is_file():
         return dict(logged=False)
     try:
-        result = requests.get("https://api.bilibili.com/x/web-interface/nav",
-                              cookies=values, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.bilibili.com/"},
-                              timeout=10, allow_redirects=False).json()
-    except (ValueError, requests.RequestException) as exc:
-        raise Problem("B 站登录验证失败", 502) from exc
-    require(isinstance(result, dict), "B 站账号验证响应异常", 502)
-    data = result.get("data") or {}
-    if result.get("code") == -101 and not change:
+        with open(cfg.COOKIES) as f:
+            cookies_data = json.load(f)
+        with requests.Session() as sess:
+            sess.headers.update({
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/63.0.3239.108",
+                "Referer": "https://www.bilibili.com/",
+            })
+            if "cookie_info" in cookies_data:
+                cd = {c["name"]: c["value"] for c in cookies_data["cookie_info"]["cookies"]}
+            else:
+                cd = cookies_data.get("cookies", {})
+            requests.utils.add_dict_to_cookiejar(sess.cookies, cd)
+            result = sess.get("https://api.bilibili.com/x/web-interface/nav", timeout=10).json()
+        if result["code"] == 0:
+            return dict(logged=True, name=result["data"]["uname"], uid=result["data"].get("mid"))
+        if change:
+            raise Problem("Cookie 无效：" + result.get("message", ""))
         return dict(logged=False)
-    require(result.get("code") == 0 and data.get("isLogin"), "无法验证 B 站账号", 502)
-    if change:
-        save_cookies([dict(name=k, value=v) for k, v in values.items()])
-        session.pop("bili_qr", None)
-    return dict(logged=True, name=data.get("uname"), uid=data.get("mid"))
+    except Problem:
+        raise
+    except Exception as exc:
+        if change:
+            raise Problem(str(exc)) from exc
+        return dict(logged=False)

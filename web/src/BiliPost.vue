@@ -10,7 +10,7 @@ const labels = ref({}),
   drag = ref(-1),
   tag = ref(''),
   custom = ref(null)
-const people = { qianqian: '千', moli: '茉', ahua: '花', dengdeng: '等', chenzai: '', camera: '' }
+const people = { qianqian: '千', moli: '茉', ahua: '花', dengdeng: '等', xueji: '姬', chenzai: '', camera: '' }
 const zones = {
   20: '宅舞',
   154: '舞蹈综合',
@@ -321,9 +321,9 @@ onActivated(() => login('check'))
           <b>上传历史</b>
           <div v-for="j in history" :key="j.id" class="entry">
             {{ j.name }}<small>{{ j.msg }} · {{ j.percent }}%</small>
-            <details v-if="j.events?.length">
+            <details v-if="j.events?.length" :open="j.state === 'error' || j.state === 'pending'">
               <summary>投稿日志</summary>
-              <small v-for="(line, i) in j.events" :key="i">{{ line }}</small>
+              <pre class="post-log" v-for="(line, i) in j.events" :key="i">{{ line }}</pre>
             </details>
             <progress v-if="j.state === 'running'" :value="j.percent" max="100" />
             <router-link v-if="j.bvid" :to="'/watch/' + j.bvid">{{ j.bvid }}</router-link>
@@ -369,6 +369,12 @@ progress {
 small {
   display: block;
   color: var(--muted);
+  margin: 6px 0;
+}
+.post-log {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
   margin: 6px 0;
 }
 .entry {

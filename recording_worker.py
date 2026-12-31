@@ -1,5 +1,5 @@
 import datetime as dt
-import sys, json
+import sys, json, traceback
 from xml.etree import ElementTree as ET
 from recording_api import cfg, media, jobfile, write, resolve, xml_for, info
 from archive_api import read_xml, store_video
@@ -121,12 +121,12 @@ def work(key):
         (publish if j["op"] == "upload" else produce)(j, paths, report)
         j.update(state="done", msg="已完成", percent=100)
     except Exception as e:
-        msg = (
-            str(e)[:220]
-            if isinstance(e, Problem)
-            or (isinstance(e, ValueError) and j["op"] != "upload")
-            else type(e).__name__
-        )
+        if j["op"] == "upload":
+            msg = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
+            traceback.print_exc()
+            report(msg, j.get("percent", 0))
+        else:
+            msg = str(e)[:220] if isinstance(e, (Problem, ValueError)) else type(e).__name__
         if j.get("bvid"):
             j.update(state="pending", msg="已投稿，本站入库失败 · " + msg)
         else:
