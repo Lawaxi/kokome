@@ -29,16 +29,24 @@ def live_info(b, slot):
         raise Problem("暂时无法读取 B 站资料", 502) from exc
 
 
-def lookup(b):
-    v = live_info(b, int(time.time() / 600))
+def lookup(b, fresh=False):
+    v = live_info(b, time.time_ns() if fresh else int(time.time() / 600))
+    if fresh: live_info.cache_clear()
     title = v["title"]
     date = re.search(r"(20\d\d)[./年-](\d{1,2})[./月-](\d{1,2})", title)
-    words = "".join(re.findall(r"[（(]([^()（）]+)[）)]", re.sub("【.*?】", "", title)))
+    short = re.search(r'(?i)kokome\s*(\d{6})(?!\d)',title)
+    original = re.search('《([^》]+)》',title)
+    try:
+        day = dt.date(*map(int,date.groups())) if date else None
+        if short:day=dt.date.fromisoformat('20'+short[1][:2]+'-'+short[1][2:4]+'-'+short[1][4:])
+    except ValueError:
+        day=None
+    words = "".join(re.findall(r"[（(]([^()（）]+)[）)]", re.sub("【.*?】|《.*?》", "", title)))
     topics = re.findall(r"(?im)^[ \t]*MC[ \t]*[:：][ \t]*([^\r\n]+)", v.get("desc", ""))
     return dict(
         bvid=b,
-        title="",
-        date=dt.date(*map(int, date.groups())).isoformat() if date else None,
+        title=original[1] if original else "",
+        date=day.isoformat() if day else None,
         special_topics=re.findall("【([^】]+)】", title),
         mc_topic="\n".join(x.strip() for x in topics if not re.match(r"https?://", x.strip())),
         participants=[k for k, ch in zip(MEMBERS, "千茉花等姬") if ch in words],

@@ -19,3 +19,10 @@ MAX_FORM_PARTS = 100
 MEDIA_DIR = Path(os.getenv("KKM_MEDIA_DIR", str(ROOT / "media"))).resolve()
 CLIP_LIMIT = int(os.getenv("KKM_CLIP_SECONDS", "300"))
 REMOTE_SYNC = os.getenv("KKM_REMOTE_SYNC", "1") == "1"
+
+STREAM_REC_URL = "http://127.0.0.1:12555/api"
+STREAM_REC_USERNAME = "account"
+STREAM_REC_PASSWORD = "password"
+
+STREAM_REC_ROOT = "/opt"
+STREAM_REC_TZ = "Europe/Paris"

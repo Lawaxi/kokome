@@ -23,6 +23,7 @@ import './fx'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/upload', component: () => import('./Recording.vue'), meta: { title: '录播上传' } },
     { path: '/', component: Members },
     { path: '/member/:id', component: Member },
     { path: '/songs', component: Songs, meta: { title: '原创曲' } },

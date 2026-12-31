@@ -4,6 +4,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 from core import *
 from archive_api import archive
+from recording_api import recording
+from recorder_client import remote
 from events_api import events, seed_events
 from media import media, live_info
 
@@ -11,6 +13,8 @@ app = Flask(__name__, static_folder=None)
 app.config.from_object(config)
 app.json.ensure_ascii = False
 app.register_blueprint(archive)
+app.register_blueprint(recording)
+app.register_blueprint(remote)
 app.register_blueprint(events)
 app.register_blueprint(media)
 
@@ -185,6 +189,7 @@ def accounts():
 @app.get("/Events", strict_slashes=False)
 @app.get("/events", strict_slashes=False)
 @app.get("/songs", strict_slashes=False)
+@app.get("/upload", strict_slashes=False)
 @app.get("/replays", strict_slashes=False)
 @app.get("/member/<bvid>", strict_slashes=False)
 @app.get("/users", strict_slashes=False)

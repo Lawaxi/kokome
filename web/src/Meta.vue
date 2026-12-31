@@ -23,16 +23,22 @@ const v = ref(
 )
 const topics = ref(v.value.special_topics.join('\n')),
   busy = ref(false)
+let resolved = ""
 async function lookup() {
   busy.value = true
   try {
-    Object.assign(v.value, await api('/resolve', { bvid: v.value.bvid }))
+    const bvid=v.value.bvid
+    const data=await api('/resolve',{bvid})
+    if(v.value.bvid!==bvid)return
+    Object.assign(v.value,data)
+    resolved=bvid
     topics.value = v.value.special_topics.join('\n')
   } finally {
     busy.value = false
   }
 }
 async function save() {
+  if(!props.video && (!v.value.parts.length || (resolved && resolved!==v.value.bvid))) await lookup()
   const d = {
     ...v.value,
     special_topics: topics.value
@@ -62,7 +68,7 @@ async function save() {
       <label
         >BV 号
         <div class="flex">
-          <input v-model.trim="v.bvid" :readonly="!!video" required pattern="BV[0-9A-Za-z]{10}" /><button
+          <input v-model.trim="v.bvid" :readonly="!!video || busy" required pattern="BV[0-9A-Za-z]{10}" /><button
             v-if="!video"
             type="button"
             :disabled="busy"

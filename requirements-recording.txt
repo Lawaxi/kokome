@@ -1,0 +1,5 @@
+biliup==1.1.29
+aiohttp>=3.10,<4
+qrcode[pil]>=7.4
+tzdata
+websocket-client>=1.8,<2

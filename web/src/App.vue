@@ -2,7 +2,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { UserRound, X, LogOut, LoaderCircle } from 'lucide-vue-next'
-import { state as s, api, owner, fail } from './base'
+import { state as s, api, owner, editor, fail } from './base'
 const router = useRouter(),
   login = ref(false),
   name = ref(''),
@@ -62,6 +62,7 @@ watch(
         <router-link to="/songs" active-class="on">原创曲</router-link>
         <router-link to="/events" active-class="on">活动</router-link>
         <router-link to="/replays" :class="{ on: /^\/(replays|watch)/.test($route.path) }">录播库</router-link>
+        <router-link v-if="editor" class="upload-desktop" to="/upload" active-class="on">录播上传</router-link>
         <router-link v-if="owner" to="/users" active-class="on">用户管理</router-link>
       </div>
       <button
@@ -94,3 +95,5 @@ watch(
     </form></Modal
   >
 </template>
+
+<style> @media(max-width: 900px), (hover:none) and (pointer:coarse) { .upload-desktop { display:none!important } } </style>

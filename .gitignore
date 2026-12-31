@@ -2,5 +2,6 @@ config.py
 __pycache__
 tests
 dist
+recording_data
 *.md
 */node_modules

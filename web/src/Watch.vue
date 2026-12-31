@@ -5,6 +5,7 @@ import { ref, computed, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
+  RefreshCw,
   Download,
   Upload,
   PenLine,
@@ -149,6 +150,15 @@ async function init() {
       })
       .catch(() => {})
   await load()
+}
+const refreshing=ref(false)
+async function reloadRemote(){
+  if(editing.value||refreshing.value)return
+  refreshing.value=true
+  try{
+    await api('/recording/refresh/'+bv,{revision:video.value.revision})
+    await init()
+  }finally{refreshing.value=false}
 }
 onMounted(init)
 function page(n) {
@@ -301,6 +311,7 @@ async function goIssue(n) {
         <button v-if="owner" aria-label="修改视频信息" class="icon" @click="dialog = 'meta'">
           <PenLine />
         </button>
+        <button v-if="owner" title="重新获取 B 站信息" aria-label="重新获取 B 站信息" class="icon" :disabled="editing || refreshing" @click="reloadRemote"><RefreshCw :class="{spin:refreshing}"/></button>
         <button v-if="owner" class="icon" aria-label="下载视频信息" @click="saveVideos([bv])">
           <Download />
         </button>
