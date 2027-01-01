@@ -19,9 +19,8 @@ import '@fontsource/noto-serif-sc/300.css'
 import '@fontsource/noto-serif-sc/600.css'
 import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css'
 import './style.css'
-import '@fontsource/cormorant-garamond/500-italic.css'
-import './night.css'
-import './fx'
+import './pink.css'
+import { bindPress } from './fx'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -35,6 +34,7 @@ const router = createRouter({
     { path: '/users', component: Users, meta: { title: '用户管理' } },
   ],
 })
+bindPress(router)
 let done
 router.beforeResolve((to, from) => {
   if (!document.startViewTransition || !from.matched.length || to.path === from.path) return

@@ -1,6 +1,6 @@
 @import './theme.css';
 :root {
-  color-scheme: only dark !important;
+  color-scheme: only light !important;
   font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   color: var(--text);
   font-size: 15px;
@@ -93,9 +93,9 @@ button,
     color 0.16s,
     box-shadow 0.16s;
 }
-button:hover,
-.btn:hover,
-.icon:hover {
+button:is(:hover:where(:not(.touch-ui *)),[data-pressed]),
+.btn:is(:hover:where(:not(.touch-ui *)),[data-pressed]),
+.icon:is(:hover:where(:not(.touch-ui *)),[data-pressed]) {
   background: var(--soft);
   color: var(--accent);
 }
@@ -109,7 +109,7 @@ button.active {
   color: var(--surface);
   border-color: transparent;
 }
-button.primary:hover {
+button.primary:is(:hover:where(:not(.touch-ui *)),[data-pressed]) {
   background: var(--accent);
 }
 input:focus,
@@ -327,7 +327,7 @@ button.speaker {
   background: var(--dot);
 }
 button.speaker.chosen,
-button.speaker:hover {
+button.speaker:is(:hover:where(:not(.touch-ui *)),[data-pressed]) {
   background: var(--bg-m);
   color: var(--fg);
   border-color: var(--dot);
@@ -391,8 +391,8 @@ button.speaker.chosen {
   flex: 1;
   min-width: 0;
 }
-.vrow:hover,
-.line:hover {
+.vrow:is(:hover:where(:not(.touch-ui *)),[data-pressed]),
+.line:is(:hover:where(:not(.touch-ui *)),[data-pressed]) {
   background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
 .vtop {
@@ -467,7 +467,7 @@ h3 svg {
   border-radius: 20px;
   background: color-mix(in srgb, var(--surface) 80%, transparent);
 }
-.result:hover {
+.result:is(:hover:where(:not(.touch-ui *)),[data-pressed]) {
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   box-shadow: 0 6px 25px color-mix(in srgb, var(--accent) 7%, transparent);
 }
@@ -1144,9 +1144,9 @@ nav{background:none;border:0;box-shadow:none}
 .home .persons{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:14px}
 .home button.speaker{flex-direction:column;gap:5px;padding:4px;background:none;border:0;box-shadow:none;color:var(--text);font-weight:400}
 .home button.speaker i{opacity:.5;transition:.2s}
-.home button.speaker:hover i,.home button.speaker.chosen i{opacity:1;filter:drop-shadow(0 0 4px var(--dot)) drop-shadow(0 0 11px var(--dot));transform:scale(1.15)}
+.home button.speaker:is(:hover:where(:not(.touch-ui *)),[data-pressed]) i,.home button.speaker.chosen i{opacity:1;filter:drop-shadow(0 0 4px var(--dot)) drop-shadow(0 0 11px var(--dot));transform:scale(1.15)}
 .home button.speaker.chosen{font-weight:700}
-.home .sidebar,.home .result,.home .result:hover{background:none;border:0;border-radius:0;box-shadow:none}
+.home .sidebar,.home .result,.home .result:is(:hover:where(:not(.touch-ui *)),[data-pressed]){background:none;border:0;border-radius:0;box-shadow:none}
 .home h2{font:400 18px var(--serif);letter-spacing:.15em}
 .home .hits header button{background:none;border:0;color:var(--accent)}
 .home .result{border-top:1px solid var(--line);padding:18px 6px;margin:0}
@@ -1156,7 +1156,7 @@ nav{background:none;border:0;box-shadow:none}
 .home .utter.focus{font:700 18px/1.7 var(--serif);color:var(--text)}
 .home .vrow{border-color:var(--line)}
 .home .vrow a{padding:14px 4px}
-.home .vrow:hover{background:color-mix(in srgb, var(--surface) 53%, transparent)}
+.home .vrow:is(:hover:where(:not(.touch-ui *)),[data-pressed]){background:color-mix(in srgb, var(--surface) 53%, transparent)}
 .home .vtop b{font:600 15px var(--serif)}
 .home .meta span{background:none;padding:0;margin-right:4px}
 .home .cats .selected,.home .cats .selected:after{color:var(--accent)}
@@ -1192,8 +1192,8 @@ h1,h2,h3,.modal strong,.navlinks a,.cats button{font-family:var(--serif);font-we
 .navinner{position:relative;gap:24px}.logo{position:absolute;left:50%;translate:-50%}
 button,.btn,select,input,textarea,form input,form select,form textarea{background:color-mix(in srgb, var(--surface) 50%, transparent);border-color:var(--line);border-radius:99px}
 textarea,form textarea{border-radius:14px}
-button:hover,.btn:hover,.icon:hover{background:var(--surface);color:var(--accent)}
-button.primary,button.active,button.primary:hover{background:var(--accent);color:var(--surface)}
+button:is(:hover:where(:not(.touch-ui *)),[data-pressed]),.btn:is(:hover:where(:not(.touch-ui *)),[data-pressed]),.icon:is(:hover:where(:not(.touch-ui *)),[data-pressed]){background:var(--surface);color:var(--accent)}
+button.primary,button.active,button.primary:is(:hover:where(:not(.touch-ui *)),[data-pressed]){background:var(--accent);color:var(--surface)}
 input:focus,textarea:focus,select:focus,:focus-visible{outline:1.5px solid var(--accent)}
 
 .speaker{background:none;padding:0;gap:4px;color:var(--fg)}
@@ -1214,7 +1214,7 @@ input:focus,textarea:focus,select:focus,:focus-visible{outline:1.5px solid var(-
 .lyrics{border-color:var(--line);mask:linear-gradient(transparent,black 24px,black 85%,transparent)}
 .line{border-radius:18px;grid-template-columns:auto 64px minmax(0,1fr)}
 .line .words{font-size:16px}.line .names{align-items:flex-start}
-.line:hover{background:color-mix(in srgb, var(--surface) 40%, transparent)}
+.line:is(:hover:where(:not(.touch-ui *)),[data-pressed]){background:color-mix(in srgb, var(--surface) 40%, transparent)}
 .line.current{background:color-mix(in srgb, var(--surface) 72%, transparent);box-shadow:0 6px 22px color-mix(in srgb, var(--muted) 15%, transparent)}.line.current .words{font-size:20px}
 .author{color:var(--accent)}
 
@@ -1253,7 +1253,7 @@ body:before{opacity:.75}
 .other{--dot:var(--m-other);--bg-m:color-mix(in srgb,var(--dot) 20%,var(--surface));--fg:color-mix(in srgb,var(--dot) 55%,var(--text))}
 body{background:var(--bg)}
 body:before{background:url('/wings.webp') center/min(720px,96vw) no-repeat;mix-blend-mode:normal;filter:none;mask:none;opacity:1}
-button.primary,button.active,button.primary:hover,.modal button.active{background:var(--grad);color:var(--surface);border-color:transparent}
+button.primary,button.active,button.primary:is(:hover:where(:not(.touch-ui *)),[data-pressed]),.modal button.active{background:var(--grad);color:var(--surface);border-color:transparent}
 .navlinks .on:after,.home .cats .selected:after{background:var(--grad);height:3px}
 .tracktabs button.active{border-image:var(--grad) 1}
 .line.current{background:var(--grad-soft)}
@@ -1285,7 +1285,7 @@ button.primary,button.active,button.primary:hover,.modal button.active{backgroun
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.home .cats button:hover { color: var(--accent) }
+.home .cats button:is(:hover:where(:not(.touch-ui *)),[data-pressed]) { color: var(--accent) }
 .home .cats .selected:after { width: 2em; height: 2px; bottom: 1px }
 .home .tools { justify-content: center; padding-inline: 0 }
 .home .tools > * { padding-inline: 7px }
@@ -1340,7 +1340,7 @@ button.primary,button.active,button.primary:hover,.modal button.active{backgroun
 .home .search input:focus,
 .home .search input:focus-visible { outline: none }
 .home .search input { background: transparent; border: 0; box-shadow: none }
-.home .cats button, .home .cats button:is(:hover,:active,:focus,.selected) {
+.home .cats button, .home .cats button:is(:is(:hover:where(:not(.touch-ui *)),[data-pressed]),:active,:focus,.selected) {
   background: transparent;
   box-shadow: none;
 }
@@ -1409,12 +1409,17 @@ main.discography{padding-block:0}
 .video-heading { display:flex; align-items:center; gap:7px; min-width:0 }
 .sub-label { flex:none; font:500 11px/1.6 var(--hand); padding:0 7px; border:1px solid currentColor; border-radius:99px; background:transparent; color:var(--accent) }
 .home .remove-video { background:transparent; color:var(--muted); border:none; flex:none; opacity:.66 }
-.home .remove-video:hover { color:#b34561; opacity:1 }
+.home .remove-video:is(:hover:where(:not(.touch-ui *)),[data-pressed]) { color:#b34561; opacity:1 }
 .home .remove-video svg { width:16px; height:16px }
 .home .result { position:relative; isolation:isolate }
 .home .result::before { content:''; position:absolute; inset:3px 0; pointer-events:none; z-index:-1; background:radial-gradient(ellipse at center, color-mix(in srgb,var(--accent) 8%, transparent), transparent 74%); opacity:0; transition:opacity .22s ease }
 .home .result .rhead { transition:color .22s ease }
-@media (hover:hover) {
-  .home .result:hover::before { opacity:1 }
-  .home .result:hover .rhead { color:var(--accent) }
-}
+.home .result:is(:hover:where(:not(.touch-ui *)),[data-pressed])::before { opacity:1 }
+.home .result:is(:hover:where(:not(.touch-ui *)),[data-pressed]) .rhead { color:var(--accent) }
+
+* { -webkit-tap-highlight-color: transparent }
+.navlinks a:is(:hover:where(:not(.touch-ui *)),[data-pressed]) { color:var(--accent) }
+.navlinks a[data-pressed] { text-shadow:0 0 10px color-mix(in srgb,var(--accent) 40%,transparent) }
+:where(button,a,.btn,summary,.selectable)[data-pressed] { transition-duration:60ms }
+button[data-pressed]:not(.speaker), a[data-pressed]:not(.ensemble a,.result), .names.selectable[data-pressed] { filter:brightness(.91) saturate(1.15) }
+.home button.speaker[data-pressed] i,.home .result[data-pressed]::before,.home .result[data-pressed] .rhead { transition-duration:60ms }

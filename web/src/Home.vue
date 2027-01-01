@@ -183,7 +183,7 @@ async function removeVideo(v) {
 <template>
   <div class="home" :class="{ searching }">
     <div class="filters">
-                <h1 class="mast"><em>Replay</em>录播库</h1>
+      <h1>录播库<em>Replays</em></h1>
         <div class="search">
           <Search /><input type="text" aria-label="搜索台词" maxlength="120" v-model="q" /><button
             class="icon"
@@ -210,7 +210,6 @@ async function removeVideo(v) {
       </div>
     <section class="glass sidebar">
       <div class="catalog">
-        <h2 class="catalog-title">直播回放</h2>
         <div v-if="owner" class="tools">
           <button @click="adding = true"><Plus />添加</button
           ><label class="btn"

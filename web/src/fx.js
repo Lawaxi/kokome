@@ -19,3 +19,48 @@ addEventListener('click', (e) => {
     ).onfinish = () => h.remove()
   }
 })
+
+let press
+function clearPress() {
+  if (!press) return
+  clearTimeout(press.timer)
+  for (const el of press.nodes) el.removeAttribute('data-pressed')
+  press = null
+}
+function releaseAfter(ms) {
+  if (!press) return
+  clearTimeout(press.timer)
+  press.timer = setTimeout(clearPress, ms)
+}
+const passiveCapture = { capture: true, passive: true }
+document.addEventListener('pointerdown', e => {
+  clearPress()
+  document.documentElement.classList.toggle('touch-ui', e.pointerType !== 'mouse')
+  if (e.pointerType === 'mouse' || !e.isPrimary || e.button !== 0) return
+  const el = e.target.closest('a[href],button,.btn,summary,[role="button"],.names.selectable')
+  if (!el || el.matches(':disabled,[aria-disabled="true"]')) return
+  const nodes = el.closest('.ensemble')
+    ? Array.from(el.closest('.ensemble').querySelectorAll('a')).filter(a => a.getAttribute('href') === el.getAttribute('href'))
+    : [el]
+  const row = el.closest('.vrow,.line')
+  if (row) nodes.push(row)
+  press = { id: e.pointerId, x: e.clientX, y: e.clientY, nodes }
+  for (const node of nodes) node.setAttribute('data-pressed', '')
+}, passiveCapture)
+document.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') document.documentElement.classList.remove('touch-ui')
+  if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) clearPress()
+}, passiveCapture)
+document.addEventListener('pointerup', e => {
+  if (press?.id === e.pointerId) releaseAfter(240)
+}, passiveCapture)
+for (const event of ['pointercancel','contextmenu','visibilitychange','keydown']) {
+  document.addEventListener(event, clearPress, passiveCapture)
+}
+window.addEventListener('pagehide', clearPress)
+window.addEventListener('blur', clearPress)
+export function bindPress(router) {
+  router.beforeEach(() => releaseAfter(8000))
+  router.afterEach(() => releaseAfter(140))
+  router.onError(clearPress)
+}

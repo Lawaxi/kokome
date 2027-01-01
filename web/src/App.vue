@@ -56,7 +56,7 @@ watch(
 <template>
   <nav>
     <div class="navinner">
-      <router-link class="logo" to="/"><img src="/butterfly.png" alt="见习魔女KOKOME" /><span aria-hidden="true">Kokome</span></router-link>
+      <router-link class="logo" to="/"><img src="/butterfly.png" alt="见习魔女KOKOME" /></router-link>
       <div class="navlinks">
         <router-link to="/" :class="{ on: $route.path == '/' || $route.path.startsWith('/member') }">成员</router-link>
         <router-link to="/songs" active-class="on">原创曲</router-link>
@@ -82,9 +82,9 @@ watch(
       </div>
     </div>
   </nav>
-  <main v-if="s.ready" :class="{ discography: ['/songs', '/events'].includes($route.path) }"><router-view :key="$route.path + '-' + (s.user?.id || 0)" /></main>
+  <main v-if="s.ready" :class="{ landing: $route.path === '/', discography: ['/songs', '/events'].includes($route.path) }"><router-view :key="$route.path + '-' + (s.user?.id || 0)" /></main>
   <LoaderCircle v-else class="spin" />
-  <SiteCredit v-if="s.ready && !['/songs', '/events'].includes($route.path)" class="fixed-credit" />
+  <SiteCredit v-if="s.ready && !['/', '/songs', '/events'].includes($route.path)" class="fixed-credit" />
   <aside v-if="s.error" class="error" role="alert" @click="s.error = ''">{{ s.error }} <X /></aside>
   <Modal v-if="login" title="登录" @close="login = false"
     ><form @submit.prevent="auth()">

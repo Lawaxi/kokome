@@ -33,7 +33,8 @@ a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted) }
 svg { width: 20px; height: 20px; flex: none }
 circle { fill: var(--muted); transition: fill .2s }
 path { fill: white }
-a:hover circle, .qq > button:hover circle, .named circle { fill: var(--brand) }
+@media (hover:hover){a:hover circle, .qq > button:hover circle { fill: var(--brand) }}
+a[data-pressed] circle, .qq > button[data-pressed] circle, .named circle { fill: var(--brand); transition-duration:60ms }
 .named { flex-wrap: wrap; gap: 10px 18px }
 .named a { font-size: 13px }
 .pop { position: absolute; right: 0; top: 28px; z-index: 20; display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 8px 12px; border-radius: 14px; background: var(--soft); box-shadow: 0 10px 30px #7a2a5833; font-size: 13px }

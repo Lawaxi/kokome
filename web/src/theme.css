@@ -1,18 +1,18 @@
 
 :root {
-  --bg: #100d1c;
-  --surface: #221b35;
-  --soft: #34284c;
-  --tint: #705990;
-  --accent: #ded0ff;
-  --muted: #beb3d3;
-  --text: #faf6ff;
+  --bg: #fee3ee;
+  --surface: #ffffff;
+  --soft: #fff1f7;
+  --tint: #f4c4da;
+  --accent: #b84f83;
+  --muted: #8f6a84;
+  --text: #5b3352;
   --video: #241a2b;
   --line: color-mix(in srgb, var(--accent) 16%, transparent);
-  --grad: linear-gradient(115deg,#f1d6f5,#b9b0fa);
-  --grad-soft: linear-gradient(120deg,#392952,#282039);
-  --warn: #614723;
-  --danger: #ff99ac;
+  --grad: linear-gradient(120deg, #c9548c, #9a5aa8);
+  --grad-soft: linear-gradient(120deg, #ffffff, #fbe7f6 55%, #ece8fb);
+  --warn: #fff0d6;
+  --danger: #aa3546;
 
   --m-qianqian: #52bedc; --m-moli: #edbf35; --m-ahua: #51c591; --m-dengdeng: #ef6e77;
   --m-xueji: #638ee8; --m-chenzai: #ee85b2; --m-camera: #ee85b2; --m-other: #b2aebc;

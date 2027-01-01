@@ -61,7 +61,7 @@ export const members = [
       { p: 'bilibili', name: '血姬今天还没更新', url: 'https://space.bilibili.com/13743340' },
       { p: 'douyin', name: '黎汐玥', url: 'https://www.douyin.com/user/MS4wLjABAAAAYl47H7uLnC6UJP0TleQcR6fLOSjGypGBW6bL7pHXgc4' },
       { p: 'xiaohongshu', name: 'oooo', url: 'https://www.xiaohongshu.com/user/profile/63d4e57700000000260138bd' },
-    ], name: '血姬', en: 'Sama', guest: true,
+    ], name: '血姬', guest: true,
     birthday: '',
     joined: '',
     color: '', persona: '', origin: '', likes: '', skill: '', intro: '',

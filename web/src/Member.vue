@@ -25,7 +25,7 @@ const tenure = computed(() => {
   if (b.getDate() < a.getDate()) n--
   const days = Math.floor((b - a) / 864e5)
   if (days < 0) return ''
-  return days + ' 天 \(' + (n >= 12 ? Math.floor(n / 12) + ' 年 ' : '') + (n % 12) + ' 个月\)'
+  return days + ' 天 \(' + (n >= 12 ? Math.floor(n / 12) + ' 年 ' : '') + (n % 12) + ' 月\)'
 })
 const star = computed(() => {
   const [mo, day] = m.value.birthday.split('.').slice(-2).map(Number)
@@ -47,24 +47,19 @@ const shots = computed(() => m.value.gongshi.filter(p => p.src))
   <div :class="['page', 'scroll', 'file', m.id]">
     <aside>
       <router-link to="/" class="icon" aria-label="返回全员"><ArrowLeft /></router-link>
-      <Portrait :m="m" :src="'/photos/home/'+m.id+'.webp'" />
+      <Portrait :m="m" />
     </aside>
     <article>
-      <div class="member-index">
-        <router-link v-for="x in members" :key="x.id" :to="'/member/'+x.id" :class="x.id">{{ x.name }}</router-link>
-      </div>
       <header class="who">
         <i class="heart" />
         <h1>{{ m.name }}<span v-if="m.en" class="english-name" lang="en">{{ m.en }}</span></h1>
         <small>{{ m.guest ? '飞行成员' : '见习魔女kokome' }}</small>
       </header>
-      <p v-if="m.catchpharse" class="say">“{{ m.catchpharse }}”</p>
-      <router-link class="voices" :to="{path:'/replays',query:{who:m.id}}">{{ m.name }}的录播台词　↗</router-link>
+      <p v-if="m.catchphrase" class="say">“{{ m.catchphrase }}”</p>
       <dl v-if="facts.length">
         <div v-for="[k, v] in facts" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></div>
       </dl>
       <p v-if="m.intro" class="intro">{{ m.intro }}</p>
-      <footer class="accounts"><Social :key="m.id" :links="m.links" named /></footer>
       <h2 v-if="shots.length"><span>公式照记录</span></h2>
       <ol v-if="shots.length" class="album">
         <li v-for="(p, i) in shots" :key="i">
@@ -75,7 +70,7 @@ const shots = computed(() => m.value.gongshi.filter(p => p.src))
           </figure>
         </li>
       </ol>
-      
+      <footer class="accounts"><Social :key="m.id" :links="m.links" named /></footer>
     </article>
     <SiteCredit />
   </div>
