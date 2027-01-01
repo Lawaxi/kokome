@@ -19,6 +19,8 @@ import '@fontsource/noto-serif-sc/300.css'
 import '@fontsource/noto-serif-sc/600.css'
 import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css'
 import './style.css'
+import '@fontsource/cormorant-garamond/500-italic.css'
+import './night.css'
 import './fx'
 const router = createRouter({
   history: createWebHistory(),

@@ -5,6 +5,7 @@ import { Play, Pause } from 'lucide-vue-next'
 import { songs } from './data'
 const audio = new Audio(), now = ref(''), on = ref(false), t = ref(0), d = ref(0), bad = ref('')
 const lyrics = ref([])
+const selected = computed(() => songs.find(s => s.id === now.value) || songs[0])
 let pending, frame
 function parseLrc(source) {
   const offset = Number(source.match(/\[offset:\s*([+-]?\d+)\]/i)?.[1] || 0)
@@ -68,13 +69,18 @@ function seek(event) {
   audio.currentTime = t.value = event.target.valueAsNumber
 }
 audio.onerror = () => { bad.value = now.value; on.value = false }
+function prepare(s) {
+  now.value = s.id
+  bad.value = ''
+  t.value = d.value = 0
+  loadLyrics(s.title)
+  audio.src = encodeURI('/music/' + s.title + ' - 见习魔女KOKOME.mp3')
+}
+audio.preload = 'metadata'
+prepare(selected.value)
 function toggle(s) {
   if (now.value === s.id && !audio.paused) return audio.pause()
-  if (now.value !== s.id || bad.value === s.id) {
-    now.value = s.id; bad.value = ''; t.value = d.value = 0
-    loadLyrics(s.title)
-    audio.src = encodeURI('/music/' + s.title + ' - 见习魔女KOKOME.mp3')
-  }
+  if (now.value !== s.id || bad.value === s.id) prepare(s)
   audio.play().catch(() => {})
 }
 const clock = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0')
@@ -82,20 +88,17 @@ onUnmounted(() => { pending?.abort(); audio.pause(); cancelAnimationFrame(frame)
 </script>
 <template>
   <div class="page scroll songs">
-    <h1>原创曲</h1>
-    <ol class="timeline">
-      <li v-for="s in songs" :key="s.id" :class="{ playing: on && now === s.id }">
-        <svg class="thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C74 30 74 70 50 100" /></svg>
-        <button class="disc" @click="toggle(s)" :aria-label="(on && now === s.id ? '暂停 ' : '播放 ') + s.title">
-          <span class="vinyl"><img :src="s.cover" :style="{ objectPosition: s.pos }" alt="" /></span>
-          <span class="knob"><Pause v-if="on && now === s.id" /><Play v-else /></span>
+    <div class="music-grid">
+      <div class="turntable" :class="{playing:on}">
+        <button class="disc" @click="toggle(selected)" :aria-label="(on ? '暂停 ' : '播放 ') + selected.title">
+          <span class="vinyl"><img :src="selected.cover" :style="{objectPosition:selected.pos}" alt=""/></span>
+          <span class="knob"><Pause v-if="on"/><Play v-else/></span>
         </button>
-        <i class="node" />
-        <div class="info">
-          <time>{{ s.date }}</time>
-          <h2>{{ s.title }}</h2>
-          <template v-if="now === s.id && bad !== s.id">
-            <div class="song-progress">
+        <div class="now-title">
+          <h2>{{ selected.title }}</h2>
+          <a :href="selected.url" target="_blank" rel="noopener" class="netease" aria-label="网易云音乐"><svg viewBox="-6 -6 36 36" aria-hidden="true"><circle cx="12" cy="12" r="18" fill="currentColor" /><path :d="siNeteasecloudmusic.path" fill="white" /></svg></a>
+        </div>
+            <div class="song-progress" v-show="d > 0">
               <p>{{ clock(t) }} / {{ clock(d) }}</p>
               <div class="seek" :style="{ '--played': progress * 100 + '%' }">
                 <input type="range" min="0" :max="d || 1" :disabled="!d" step="any" :value="d ? t : 0" @input="seek" aria-label="进度" />
@@ -106,16 +109,21 @@ onUnmounted(() => { pending?.abort(); audio.pause(); cancelAnimationFrame(frame)
                 </Transition>
               </div>
             </div>
-          </template>
-          <a :href="s.url" target="_blank" rel="noopener" class="netease" aria-label="网易云音乐"><svg viewBox="-6 -6 36 36" aria-hidden="true"><circle cx="12" cy="12" r="18" fill="currentColor" /><path :d="siNeteasecloudmusic.path" fill="white" /></svg></a>
-        </div>
-      </li>
-    </ol>
+      </div>
+      <div class="tracks">
+        <h1 class="mast"><em>Discography</em>原创曲</h1>
+        <button v-for="(s,i) in songs" :key="s.id" :class="{picked:selected.id===s.id}" @click="toggle(s)">
+          <small>{{ String(i+1).padStart(2,'0') }}</small>
+          <strong>{{ s.title }}</strong><time>{{ s.date }}</time>
+          <Pause v-if="on && selected.id===s.id"/><Play v-else/>
+        </button>
+      </div>
+    </div>
     <SiteCredit />
   </div>
 </template>
 <style scoped>
-.info{min-width:0;grid-template-columns:minmax(0,1fr)}
+
 .song-progress{width:min(100%,340px);min-width:0}
 .seek{position:relative;height:28px;margin-inline:7px;direction:ltr}
 .seek::before,.seek::after{content:'';position:absolute;top:50%;border-radius:99px;pointer-events:none}
@@ -131,7 +139,7 @@ onUnmounted(() => { pending?.abort(); audio.pause(); cancelAnimationFrame(frame)
 .verse-enter-from{opacity:0;transform:translateY(90%)}
 .verse-leave-to{opacity:0;transform:translateY(-90%)}
 @media(max-width:760px),(max-aspect-ratio:1/1){
-  .songs .timeline li:has(.song-line){min-height:246px}
+
   .song-line{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){

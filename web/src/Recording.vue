@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ArrowUp,
   ArrowDown,
-  Trash2,
+  Trash2, X, ChevronDown,
   Download,
   Play,
 } from 'lucide-vue-next'
@@ -22,6 +22,7 @@ const sections = [
   ['设置', SlidersHorizontal],
 ]
 const postKey = ref(0)
+const collapsed = ref(false)
 const tab = ref(0),
   list = ref([]),
   chosen = ref([]),
@@ -32,6 +33,7 @@ const tab = ref(0),
   preview = ref(),
   busy = ref(false),
   video = ref()
+watch(() => chosen.value.length, n => { if (!n) collapsed.value = false })
 watch(owner, (ok) => {
   if (!ok) {
     tab.value = 0
@@ -155,31 +157,33 @@ const size = (b) =>
           ><a v-if="j.result" :href="url({ ref: j.result }) + '&download=1'">下载</a>
         </div>
       </details>
-      <div class="bar actions">
-        <b>已选 {{ chosen.length }}</b
-        ><button :disabled="!chosen.length" @click="chosen = []">清空</button>
-        <button v-if="owner" :disabled="chosen.length < 2 || running" @click="open('merge', chosen)">
-          合并
-        </button>
-        <button v-if="owner" class="primary" :disabled="!chosen.length" @click="tab = 1">去投稿</button>
-      </div>
-      <div class="order" v-if="chosen.length > 1">
-        <div v-for="(f, i) in chosen" :key="f.ref" class="bar">
-          <b>P{{ i + 1 }}</b
-          ><span>{{ f.name }}</span
-          ><button :disabled="i === 0" @click="move(i, -1)" aria-label="上移"><ArrowUp /></button
-          ><button :disabled="i === chosen.length - 1" @click="move(i, 1)" aria-label="下移">
-            <ArrowDown />
+      <section class="queue" :class="{ populated: chosen.length }" aria-label="已选录播">
+        <div class="queue-tools">
+          <button class="queue-count" :disabled="!chosen.length" :aria-expanded="!!chosen.length && !collapsed"
+            aria-controls="chosen-files" @click="collapsed = !collapsed">
+            已选 <b>{{ chosen.length }}</b><ChevronDown v-if="chosen.length" />
           </button>
+          <button :disabled="!chosen.length" @click="chosen = []">清空</button>
+          <button v-if="owner" :disabled="chosen.length < 2 || running" @click="open('merge', chosen)">合并</button>
+          <button v-if="owner" class="primary" :disabled="!chosen.length" @click="tab = 1">去投稿</button>
         </div>
-      </div>
+        <ol id="chosen-files" v-show="chosen.length && !collapsed">
+          <li v-for="(f,i) in chosen" :key="f.ref">
+            <b>P{{ i + 1 }}</b>
+            <span :title="f.name">{{ f.name }}</span>
+            <button :disabled="i===0" @click="move(i,-1)" aria-label="上移"><ArrowUp /></button>
+            <button :disabled="i===chosen.length-1" @click="move(i,1)" aria-label="下移"><ArrowDown /></button>
+            <button @click="chosen.splice(i,1)" aria-label="取消选择" title="取消选择"><X /></button>
+          </li>
+        </ol>
+      </section>
       <article v-for="f in shown" :key="f.ref">
         <label
           ><input
             type="checkbox"
             :checked="chosen.includes(f)"
             @change="chosen = toggle(chosen, f)"
-          /><span
+          /><span :title="f.name"
             >{{ f.name
             }}<small
               >{{ f.date }} {{ f.start_time }}　{{ size(f.size) }}　{{ f.xml ? 'XML' : '' }}</small
@@ -267,7 +271,6 @@ const size = (b) =>
   background: transparent;
 }
 .studio aside .current,
-.studio .order,
 .studio article:hover,
 .studio .remote-group {
   background: #ffffff63;
@@ -317,23 +320,37 @@ const size = (b) =>
   color: var(--muted);
   margin-top: 5px;
 }
-.studio .actions {
-  position: sticky;
-  top: 0;
-  background: var(--bg, #fde3ef);
-  z-index: 1;
-  padding: 10px 0;
+.studio .queue {
+  position:sticky; top:0; z-index:2; margin:12px 0;
+  border:1px solid var(--line); border-radius:15px;
+  background:#251e37; box-shadow:0 7px 18px #100b201c;
 }
-.studio .actions b {
-  margin-right: auto;
+.studio .queue.populated { border-color:#c9acff55 }
+.queue-tools { display:flex; align-items:center; gap:8px; padding:9px 12px }
+.queue-tools .queue-count { margin-right:auto; border:none; background:none; padding:6px; gap:9px }
+.queue-count b { color:var(--accent); font-size:16px; font-variant-numeric:tabular-nums }
+.queue-count[aria-expanded=true] svg { transform:rotate(180deg) }
+.studio .queue ol {
+  margin:0; padding:3px 12px; list-style:none; border-top:1px solid var(--line);
+  max-height:clamp(70px,22dvh,202px); overflow-y:auto; scrollbar-width:thin;
 }
-.studio .order,
+.studio .queue li {
+  display:grid; grid-template-columns:44px minmax(0,1fr) repeat(3,32px);
+  gap:5px; align-items:center; padding:5px 0; font-size:13px;
+}
+.studio .queue li + li { border-top:1px solid #ffffff10 }
+.queue li b { color:var(--accent); text-align:center }
+.queue li span,.studio article label > span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.queue li button { padding:0; height:32px; width:32px; background:none; border:0 }
+.queue li button:disabled { opacity:.25 }
+.queue li button:enabled:hover { background:var(--soft) }
+.studio article:has(input:checked) { background:#b793ff10; border-radius:10px }
+.studio article label > span small { white-space:normal }
 .studio .remote-group {
   padding: 12px 16px;
   margin: 12px 0;
 }
-.studio .job,
-.studio .order {
+.studio .job {
   font-size: 13px;
 }
 .studio svg {

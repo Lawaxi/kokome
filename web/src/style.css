@@ -1,6 +1,6 @@
 @import './theme.css';
 :root {
-  color-scheme: only light !important;
+  color-scheme: only dark !important;
   font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   color: var(--text);
   font-size: 15px;

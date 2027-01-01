@@ -56,7 +56,7 @@ watch(
 <template>
   <nav>
     <div class="navinner">
-      <router-link class="logo" to="/"><img src="/butterfly.png" alt="见习魔女KOKOME" /></router-link>
+      <router-link class="logo" to="/"><img src="/butterfly.png" alt="见习魔女KOKOME" /><span aria-hidden="true">Kokome</span></router-link>
       <div class="navlinks">
         <router-link to="/" :class="{ on: $route.path == '/' || $route.path.startsWith('/member') }">成员</router-link>
         <router-link to="/songs" active-class="on">原创曲</router-link>

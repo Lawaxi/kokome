@@ -71,19 +71,31 @@ async function save() {
 </script>
 <template>
   <div class="page scroll events">
-    <h1>活动</h1>
-    <button v-if="editor && !failed" class="add-event" @click="edit()"><Plus />添加活动</button>
-    <button class="bloom" :class="{ on: majorOnly }" role="switch" :aria-checked="majorOnly" aria-label="只看大事件" @click="majorOnly = !majorOnly">
-      <svg viewBox="-50 -50 100 100" aria-hidden="true">
-        <path class="stem" d="M0 44C-6 28 6 16 0 0" />
-        <g v-for="(m, n) in members" :key="m.id" :class="m.id" :style="{ '--n': n }">
-          <path class="petal" d="M0 0C-17 -10 -18 -36 -6 -38L0 -32L6 -38C18 -36 17 -10 0 0Z" />
-        </g>
-        <circle r="6" />
-      </svg>
-    </button>
+    <div class="event-top">
+      <h1 class="mast"><em>Events</em>活动</h1>
+      <button v-if="editor && !failed" class="add-event" @click="edit()"><Plus />添加活动</button>
+      <button class="major-choice" aria-label="重要活动" :title="majorOnly ? '显示全部活动' : '重要活动'"
+        :aria-pressed="majorOnly" @click="majorOnly = !majorOnly">
+        <svg viewBox="0 0 64 54" aria-hidden="true">
+          <defs>
+            <linearGradient id="wing-light" x1="0" y1="0" x2=".65" y2="1">
+              <stop stop-color="#fefaff"/><stop offset=".38" stop-color="#9cdfff"/>
+              <stop offset=".76" stop-color="#c5a1ff"/><stop offset="1" stop-color="#ffbade"/>
+            </linearGradient>
+          </defs>
+          <g class="wings">
+            <g v-for="side in [1,-1]" :key="side" :transform="'translate(32 27) scale('+side+' 1)'">
+              <path class="wing" d="M1 0 Q9 -15 25 -20 C30 -21 26 -11 25 -7 Q23 0 14 2 C22 3 20 12 14 13 Q10 14 10 21 Q8 17 5 15 Q1 12 1 0Z"/>
+              <path class="vein" d="M1 2Q17 -3 24 -16 M1 2Q8 4 14 2 M1 2Q10 7 10 13"/>
+            </g>
+          </g>
+          <path d="M32 26 Q31 20 26 17 M32 26 Q33 20 38 17 M32 25V36"/>
+          <path class="glint" d="M49 1l1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM7 29l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+        </svg>
+      </button>
+    </div>
     <p v-if="failed">活动读取失败,请刷新重试</p>
-    <section v-for="[y, list] in years" :key="y">
+    <section class="season" v-for="[y, list] in years" :key="y">
       <button class="year" :aria-expanded="isOpen(y)" @click="opened[y] = !isOpen(y)">
         {{ y }}<small>{{ list.length }} 件 {{ isOpen(y) ? '收起' : '展开' }}</small>
       </button>
@@ -114,6 +126,11 @@ async function save() {
           </div>
         </li>
       </ol>
+      <button v-else class="year-preview" :aria-label="`展开 ${y} 年活动`" @click="opened[y] = true">
+        <time :datetime="list[0].date">{{ md(list[0].date) }}</time>
+        <i class="preview-axis"><img v-if="list[0].level === 'major'" src="/butterfly.png" alt=""/></i>
+        <span>{{ list[0].title || list[0].place }}<small v-if="list[0].title && list[0].place">{{ list[0].place }}</small></span>
+      </button>
     </section>
     <SiteCredit />
   </div>
@@ -227,20 +244,21 @@ h2 small { margin-left: 8px; font: 11px var(--hand); color: var(--muted); opacit
 li { padding: 11px 0 }
 .major { padding: 20px 0 }
 .year { border-bottom: 0 }
-/* 花苞开关:合拢是叶(全部),盛开是花(只看大事件) */
-.bloom { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 auto; padding: 4px 16px; border: 0; background: none }
-.bloom:hover { background: none }
-.bloom svg { width: 76px; height: 76px; overflow: visible }
-.bloom span { font: 13px var(--serif); letter-spacing: .15em; color: var(--muted) }
-.stem { fill: none; stroke: var(--accent); stroke-width: 2 }
-.bloom g { transform: translateY(calc(var(--n) * 8px - 8px)) rotate(calc((var(--n) - 2) * 4deg)); transition: transform .7s calc(var(--n) * 50ms) cubic-bezier(.3, 1.5, .5, 1) }
-.petal { fill: var(--accent); opacity: .5; transform: rotate(calc(90deg - 180deg * var(--odd, 0))) scale(.45); transition: transform .7s calc(var(--n) * 50ms) cubic-bezier(.3, 1.5, .5, 1), fill .5s, opacity .5s }
-.bloom g:nth-of-type(even) .petal { --odd: 1 }
-.bloom circle { fill: var(--surface); transform: scale(0); transition: transform .4s }
-.bloom.on g { transform: rotate(calc(var(--n) * 72deg)) }
-.bloom.on .petal { fill: var(--dot); opacity: .9; transform: none }
-.bloom.on circle { transform: scale(1); transition-delay: .35s }
-@media (prefers-reduced-motion: reduce) { .bloom * { transition: none !important } }
+
+.event-top button.major-choice {
+  display:grid; place-items:center; width:56px; height:48px; padding:0;
+  border:none; background:none; color:#ddd3ef; flex:none;
+}
+.major-choice svg { width:49px; height:43px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; overflow:visible }
+.major-choice .wings { transform-origin:center; transform:scaleX(.84); transition:transform .32s ease-out }
+.major-choice .wing { fill:url(#wing-light); fill-opacity:.08; transition:fill-opacity .32s }
+.major-choice .vein { stroke-width:.9; opacity:.72 }
+.major-choice .glint { fill:#fff; stroke:none; opacity:0; transition:opacity .3s }
+.major-choice:is(:hover,:focus-visible,[aria-pressed=true]) .wings { transform:scaleX(1) }
+.major-choice[aria-pressed=true] .wing { fill-opacity:1; filter:drop-shadow(0 0 5px #ac91ffa8) }
+.major-choice[aria-pressed=true] .vein { stroke:#5d4489 }
+.major-choice[aria-pressed=true] .glint { opacity:1 }
+@media(prefers-reduced-motion:reduce){.major-choice *{transition:none!important}}
 /* 平台图标;年份不加底色,随页面滚动 */
 .links svg { width: 22px; height: 22px }
 .year { position: static; background: none }
@@ -257,6 +275,19 @@ h2 small { white-space: normal }
 /* 署名固定排在内容最后,和原创曲页一致 */
 .events.page { display: flex; flex-direction: column; padding-bottom: 0 }
 .events.page > * { width: 100%; flex-shrink: 0 }
-.events.page > .bloom, .events.page > .add-event { width: auto; align-self: center }
+
 .events .site-credit { display: flex; margin-top: auto; padding-top: 36px }
+.year-preview{display:none}
+@media(min-width:761px){
+  .season .year-preview{position:relative;display:grid;grid-template-columns:62px 56px minmax(0,1fr);align-items:center;text-align:left;color:var(--text);font:500 18px/1.6 var(--serif);border:0;background:none;padding:24px 0;min-height:112px;opacity:.79;transition:opacity .25s;mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
+  .year-preview:is(:hover,:focus-visible){opacity:1}
+  .year-preview:focus-visible{outline-offset:-4px}
+  .year-preview:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 27% 50%,#bca2ff16,transparent 68%);pointer-events:none}
+  .year-preview span,.year-preview small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .year-preview small{display:block;color:var(--muted);font:12px/1.7 sans-serif;margin-top:3px}
+  .preview-axis{display:grid;place-items:center;align-self:stretch;position:relative}
+  .preview-axis:before{content:"";position:absolute;inset:-24px 50% -24px auto;border-left:1px solid #c3b3f37a}
+  .preview-axis:empty:after{content:"";background:var(--accent);width:7px;height:7px;rotate:45deg}
+  .preview-axis img{width:32px;position:relative}
+}
 </style>
