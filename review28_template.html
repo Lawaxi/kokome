@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>见习魔女 · 连续复核</title>
+<style>
+:root{--ink:#282939;--soft:#73778a;--line:#e5e5ed;--violet:#6353bd;--tint:#f0edff;--paper:#fff;--green:#147865;--warn:#ac5827;--bg:#f5f5f9}
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea,.upload{font:inherit;color:inherit;background:#fff;border-radius:9px;border:1px solid var(--line);padding:7px 12px;transition:background .14s}
+button,.upload,select{cursor:pointer;white-space:nowrap}button:hover,.upload:hover{border-color:#c9c2ef;background:#f7f6ff}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #9286e3;outline-offset:1px}
+h1,h2,h3,p{margin:0}h1{font-size:18px;letter-spacing:.4px}h2{font-size:16px}h3{font-size:14px}
+small,.sub{color:var(--soft);font-size:12px}b{font-weight:600}svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.flex,header,.split,.actions,.bar{display:flex;align-items:center;gap:9px}.split,header{justify-content:space-between}
+header,footer{background:white;flex:none}header{padding:13px 3vw;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;color:white;background:var(--violet);display:grid;place-items:center;border-radius:12px}.logo svg{width:27px;height:27px}
+.pill{font-size:12px;color:var(--violet);background:var(--tint);border-radius:7px;padding:3px 8px}
+.actions{gap:7px}.primary,.primary:hover{background:var(--violet);color:white;border-color:var(--violet)}.primary:hover{background:#5140ae}.bare{padding:6px 8px;background:transparent;border-color:transparent;color:var(--violet)}
+main{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;padding:15px 3vw;width:100%;max-width:1600px;margin:auto}
+#source{min-width:0;flex-wrap:wrap}#source select{font-weight:600;max-width:100%;background:#fff}#where{color:var(--soft);font-size:13px}
+#grid{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(356px,1fr);gap:16px;min-height:0;flex:1}
+.panel{background:#fff;border-radius:16px;border:1px solid var(--line);min-width:0;min-height:0;overflow:hidden;box-shadow:0 3px 10px #38346103}
+#left,#right{display:flex;flex-direction:column}.bar{padding:13px 16px;gap:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#search{flex:1;width:120px;min-width:80px;background:#f7f7fa}#filter{max-width:148px}#list,#info{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#list{padding:5px 7px 40px}
+.line{display:grid;align-items:center;grid-template-columns:73px minmax(0,1fr) 30px;gap:9px;border:1px solid transparent;border-bottom-color:#f2f2f7;padding:10px 10px;cursor:pointer;border-radius:10px;position:relative}
+.line:hover{background:#f8f8fc}.line.current{border-color:#d6d1f8;background:#f1efff;box-shadow:inset 3px 0 var(--violet)}.line.pinned{border:1px dashed #a48ae5}
+.line time{font-size:12px;color:var(--soft);align-self:start;margin-top:2px}.current time,.current b{color:#5444b1}
+.line .words{font-size:15px;line-height:1.55;word-break:break-word;margin-top:3px}.line .flex{gap:8px;flex-wrap:wrap}.line .edit{color:#89869f;padding:5px;align-self:start}.edit svg{height:15px;width:15px}
+.status{font-size:12px;border-radius:5px;padding:1px 6px;white-space:nowrap;background:#f2f3f7;color:#76768a}.corrected{background:#e7f6f0;color:var(--green)}.pending{background:#fff0df;color:var(--warn)}.warning{color:var(--warn)}.positive{color:var(--green)}
+#right .bar{justify-content:space-between;flex-wrap:nowrap}#info{padding:18px 20px}#sentence{font-size:20px;font-weight:600;line-height:1.65;margin:10px 0 14px;overflow-wrap:anywhere}
+.prediction{display:flex;gap:9px;flex-wrap:wrap;align-items:center;font-size:13px}.pred{font-size:15px;color:var(--violet)}.group{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#choices button{font-weight:600;text-align:left;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+kbd{font-family:inherit;font-weight:400;font-size:11px;line-height:18px;text-align:center;color:#74788d;background:#f5f5f9;padding:0 5px;border:1px solid var(--line);border-radius:5px}
+button.on,button[aria-pressed=true]{color:#5243ae;border-color:#9789e2;background:var(--tint)}#choices button.on kbd{background:white;color:var(--violet)}#choices .bare{justify-content:center}
+#note{margin-top:12px;background:#fbfbfd;width:100%;resize:vertical;min-height:38px;padding:7px 10px}#judge{font-size:13px;color:var(--green);font-weight:600}
+details{margin:11px 0}summary{color:#5b4eb0;cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}th{color:#676982;font-weight:500}
+footer{border-top:1px solid var(--line);padding:10px 3vw 12px;box-shadow:0 -4px 16px #29244904}
+#seek{appearance:none;flex:1;height:6px;min-width:80px;cursor:pointer;border:0;padding:0;background:linear-gradient(90deg,var(--violet) var(--pos,0%),#e9e8f2 0)}
+#seek::-webkit-slider-thumb{appearance:none;background:var(--violet);width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px white}
+#seek::-moz-range-thumb{background:var(--violet);width:14px;height:14px;border:0;border-radius:50%}
+#controls{margin:9px 0 0}#controls button{padding:7px 10px}#controls #toggle{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
+#toggle svg{width:23px;height:23px;fill:currentColor;stroke:none}.speeds{background:#f3f3f8;border-radius:10px;padding:3px;gap:0}.speeds button{border:0;background:none;font-size:13px}.speeds .on{background:white;box-shadow:0 1px 4px #49406c18}
+#elapsed,#duration{font-size:13px;color:#626578}#progress{font-size:13px}#keys{font-size:12px;color:var(--soft);text-align:center}
+dialog{border:1px solid var(--line);border-radius:18px;color:var(--ink);padding:22px;background:white;max-width:min(680px,96vw);width:660px;max-height:90dvh;overflow:auto}dialog::backdrop{background:#19163155}dialog h3{margin-top:14px}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#28253f;color:#fff;padding:10px 18px;border-radius:9px;z-index:50;max-width:95vw}
+#follow{color:var(--violet)}#openMenu{position:relative}#pop{position:absolute;top:44px;right:0;width:208px;z-index:8;border:1px solid var(--line);border-radius:12px;padding:5px;background:white;box-shadow:0 8px 36px #26232e1a}#pop .upload{display:block;border:0;width:100%;text-align:left;padding:10px}
+@media(max-width:1000px){#keys,#where,.brand .sub{display:none}main{padding:12px 2vw}#grid{gap:10px}#info{padding:12px}#choices button{padding:9px 7px}.bar{padding:9px 10px}.line{grid-template-columns:62px minmax(0,1fr) 26px;gap:8px;padding:8px}}
+@media(max-width:760px){header{padding:8px 10px}.logo{width:30px;height:30px}h1{font-size:15px}.actions{gap:3px}.actions button{padding:6px 8px;font-size:13px}.brand .pill,#progress,.hide-sm,#choices kbd{display:none}main{gap:7px;padding:7px}#source select{flex:1;min-width:0}#grid{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1.1fr;gap:7px}
+.line .words{font-size:14px}.line{padding:6px}.bar{padding:5px 8px}#info{padding:8px 12px}#sentence{font-size:15px;margin:4px 0}.group{padding-top:7px;margin-top:8px}#choices{grid-template-columns:repeat(3,1fr);margin-top:6px;gap:5px}#choices button{justify-content:center;padding:5px 4px;font-size:13px}footer{padding:7px 10px}#controls{margin-top:5px}#controls button{padding:6px}#controls .flex{gap:3px}#controls #toggle{width:36px;height:36px}#controls .speeds button{padding:6px 7px}#pop{right:-40px}.actions #undo{font-size:0}#right .bar{padding:4px 10px}#right h2{font-size:14px}}
+@media(max-width:530px){
+ #controls .speeds button{padding:6px 5px;font-size:12px}#controls{gap:3px}#controls .speeds button:nth-child(4){display:none}
+ #controls #back,#controls #forward{padding:4px}#controls .speeds{gap:0}#controls #prev,#controls #next{padding:5px}
+ #toast{font-size:12px;bottom:94px;width:max-content}
+}
+@media(max-width:365px){#controls .speeds button:nth-child(2){display:none}.logo{display:none}header{gap:4px}.actions{gap:2px}}
+</style></head><body>
+<header><div class="flex brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></div><div><h1>见习魔女 <span class="hide-sm">·</span> 连续复核</h1><div class="sub">JXMN　/　2.8 C</div></div></div>
+<div class="actions"><button id="undo" title="撤销上一次改标"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h11q7 0 7 8"/></svg> 撤销</button><button id="stats">统计</button><div id="openMenu"><button id="imports">导入 ▾</button><div id="pop" hidden><label class="upload">导入复核 JSON<input id="import" type="file" accept=".json" hidden></label><label class="upload">打开 2.5 测试 HTML<input id="open" type="file" accept=".html" multiple hidden></label></div></div><button id="save" class="primary">保存<span class="hide-sm">复核 JSON</span></button></div></header>
+<main><div class="split"><div class="flex" id="source"><select id="track" aria-label="片段"></select><span id="where"></span></div><div id="progress"></div></div>
+<div id="grid"><section id="left" class="panel"><div class="bar"><h2 class="hide-sm">字幕</h2><input type="search" id="search" placeholder="台词、成员或秒数"><select id="filter" aria-label="筛选"></select><button class="bare" id="follow">跟随播放</button></div><div id="list"></div></section>
+<section class="panel" id="right"><div class="bar"><div class="flex"><h2 id="mode">当前发言</h2><span id="timing" class="sub"></span></div><button id="release" class="bare">固定本句</button></div>
+<div id="info"><div id="sentence"></div><div class="prediction" id="prediction"></div>
+<div class="group"><div class="split"><h3>说话人</h3><span id="judge"></span></div>
+<div id="choices"></div><div class="sub" style="margin-top:8px">不选沿用原判。点击可选一至两人，再点取消。</div>
+<input id="note" placeholder="添加备注（选填）" aria-label="备注"></div>
+<div id="details"></div></div></section></div></main>
+<footer><div class="flex"><span id="elapsed"></span><input type="range" id="seek" min="0" value="0" step="0.01" aria-label="播放进度"><span id="duration"></span></div>
+<div id="controls" class="split"><div class="flex">
+<button id="prev" class="bare" title="上一句"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button><button id="back" class="bare" title="回退 3 秒">−3s</button>
+<button id="toggle" class="primary" aria-label="播放"></button><button id="forward" class="bare" title="前进 3 秒">+3s</button><button id="next" class="bare" title="下一句"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+<span id="abs" class="pill hide-sm"></span></div><div id="keys">空格 播放 / 暂停　← → 换句　1–7 选人　0 清空</div>
+<div class="flex speeds" id="speeds"></div></div></footer>
+<dialog id="dialog"><div class="split"><h2>复核统计 · 所有片段</h2><button id="close">关闭</button></div><div id="report"></div></dialog><div id="toast" hidden></div>
+<audio id="audio" preload="auto"></audio>
+<script type="application/json" id="base26">%%DATA%%</script>
+<script type="application/json" id="meta26">{}</script>
+<script type="application/octet-stream" id="wave0"></script>
+<script type="application/octet-stream" id="wave1"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),player=$('audio'),names=['阿花','等等','茉莉','千千','血姬','臣在','其他/原声'];
+const el=(tag,txt,parent,cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e};
+const btn=(txt,p,fn,c='')=>{let b=el('button',txt,p,c);b.onclick=fn;return b};
+const eq=(a,b)=>!!a&&!!b&&a.split('+').sort().join('+')===b.split('+').sort().join('+');
+const clock=s=>{s=Math.max(0,Math.floor(s||0));return (s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const scored=r=>!!r.truth,good=r=>eq(r.speaker_name,r.truth),dual=r=>r.speaker_name.includes('+'),low=r=>r.score_type==='分类分'&&r.speaker_conf<.5,high=r=>r.score_type==='分类分'&&r.speaker_conf>=.7;
+const filters={'全部字幕':()=>true,'C 版改判':r=>r.replay&&!eq(r.replay,r.speaker_name),'改对':r=>r.replay&&good(r)&&!eq(r.replay,r.truth),'改错':r=>r.replay&&scored(r)&&eq(r.replay,r.truth)&&!good(r),'保留双人':r=>r.replay&&dual(r),'未审':r=>r.kind==='未审','已修改':r=>r.kind==='纠正','待定':r=>r.kind==='待定','低分正确':r=>low(r)&&good(r),'低分错判':r=>low(r)&&scored(r)&&!good(r),'预测双人':dual,'高分双人':r=>high(r)&&dual(r),'多报一人':r=>dual(r)&&r.truth&&!r.truth.includes('+')&&r.speaker_name.split('+').includes(r.truth),'其他或原声':r=>r.score_type==='拒识分','整句有差异':r=>r.whole&&!eq(r.replay,r.whole),'补样后改对':r=>r.trial&&scored(r)&&!eq(r.replay,r.truth)&&eq(r.trial,r.truth),'补样后改错':r=>r.trial&&scored(r)&&eq(r.replay,r.truth)&&!eq(r.trial,r.truth)};
+for(const name in filters)if(!name.startsWith('补样'))el('option',name,$('filter'));
+let docs=JSON.parse($('base26').textContent),waves=[0,1].map(i=>$('wave'+i).textContent.trim()),meta=JSON.parse($('meta26').textContent);
+let d=0,active=-1,editing=-1,pinned=false,follow=true,rate=1,url=null,lastTime=null,dirty=false,changes=[],timer,seq=0,nodes=[],dragging=false,winOpen=false,lastWake=0;
+const rows=()=>docs[d].rows,base=()=>docs[d].start,all=()=>docs.flatMap(x=>x.rows),count=(rs,fn)=>rs.filter(fn).length;
+function tell(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2800)}
+function decode64(raw){
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(raw);
+ const b=atob(raw),v=new Uint8Array(b.length);for(let i=0;i<b.length;i++)v[i]=b.charCodeAt(i);return v
+}
+function wavUrl(raw){
+ const pcm=decode64(raw),header=new ArrayBuffer(44),v=new DataView(header);
+ function str(i,s){for(let k=0;k<s.length;k++)v.setUint8(i+k,s.charCodeAt(k))}
+ str(0,'RIFF');v.setUint32(4,pcm.length+36,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length,true);
+ return URL.createObjectURL(new Blob([header,pcm],{type:'audio/wav'}))
+}
+function init(){
+ explicit.clear();heard.clear();$('track').replaceChildren();changes=[];dirty=false;$('undo').disabled=true;
+ docs.forEach((doc,i)=>{
+ doc.start=doc.start??[3441,3300][i];doc.end=doc.end??[3698,4327][i];
+ doc.rows.forEach((r,j)=>{r.index=j;r.key=doc.key;r.note=r.note||''});
+ el('option',(i+1)+' / '+docs.length+'　'+doc.key.split('_')[0]+'　'+clock(doc.start)+' – '+clock(doc.end),$('track')).value=i
+ });load(0,false)
+}
+function load(i,autoplay,at=0){
+ heard.clear();player.pause();seq++;d=i;active=-1;editing=-1;pinned=false;lastTime=null;follow=true;dragging=false;
+ $('track').value=d;$('where').textContent=rows().length+' 句 · '+(d===docs.length-1?'最后一段':'结束后自动连播下一段');
+ $('search').value='';$('filter').selectedIndex=0;buildList();progress();
+ if(url)URL.revokeObjectURL(url);url=null;
+ if(waves[d]){url=wavUrl(waves[d]);player.src=url;player.load();player.defaultPlaybackRate=rate;player.playbackRate=rate;player.preservesPitch=true}
+ else{player.removeAttribute('src');player.load();tell('请用 review26.cmd 加载音频，或导入 2.5 报告')}
+ if(at>0&&url)player.currentTime=at;
+ sync(at,true);renderPlay();if(autoplay)play()
+}
+function progress(){
+ const rs=rows();$('progress').textContent='已审 '+count(rs,r=>r.kind!=='未审')+' / '+rs.length+'　改标 '+count(rs,r=>r.kind==='纠正')+'　待定 '+count(rs,r=>r.kind==='待定');
+ $('undo').disabled=!changes.length
+}
+function visible(r){
+ const q=$('search').value.trim().toLowerCase();return filters[$('filter').value](r)&&[r.content,r.truth,r.speaker_name,r.start_sec,r.note].join(' ').toLowerCase().includes(q)
+}
+function drawLine(i){
+ const b=nodes[i],r=rows()[i];if(!b)return;
+ b.hidden=!visible(r);b.style.display=b.hidden?'none':'';
+ const top=b.querySelector('.who');top.replaceChildren();
+ el('b',r.truth||r.speaker_name,top);
+ if(r.kind==='纠正')el('span','原判 '+r.speaker_name,top,'status corrected');
+ else if(r.kind==='待定'||r.kind==='未审')el('span',r.kind,top,'status pending');
+ if(r.replay&&!eq(r.replay,r.speaker_name))el('span','C 改判',top,'status pending');
+ if(low(r))el('span','低分',top,'status pending');
+ el('small',(r.score_type==='拒识分'?'拒识 ':'')+Number(r.speaker_conf).toFixed(3),top)
+}
+function buildList(){
+ const p=$('list');p.replaceChildren();nodes=[];
+ rows().forEach((r,i)=>{
+ const b=el('div','',p,'line');nodes.push(b);b.dataset.index=i;
+ el('time',clock(r.start_sec),b);let mid=el('div','',b);
+ el('div','',mid,'flex who');el('div',r.content,mid,'words');
+ const edit=btn('',b,ev=>{ev.stopPropagation();pin(i)},'edit bare');
+ edit.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 16 16 4l4 4L8 20l-5 1Z M14 6l4 4"/></svg>';edit.title='固定这句修改，不打断播放';
+ b.onclick=()=>jump(i,true);drawLine(i);
+ });styleRows();checkEmpty()
+}
+function checkEmpty(){
+ const old=$('empty');if(old)old.remove();if(!nodes.some(b=>!b.hidden))el('p','没有匹配的字幕。',$('list'),'bar sub').id='empty'
+}
+function styleRows(){
+ nodes.forEach((b,i)=>{b.classList.toggle('current',i===active);b.classList.toggle('pinned',pinned&&i===editing)});
+ $('follow').textContent=follow?'跟随中':'恢复跟随';$('follow').classList.toggle('on',follow)
+}
+function scrollToActive(){
+ const b=nodes[active],p=$('list');if(!follow||!b||b.hidden)return;
+ let top=b.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop;
+ p.scrollTop=Math.max(0,top-(p.clientHeight-b.offsetHeight)*.42)
+}
+function locate(t){
+ const rs=rows();let l=0,h=rs.length;while(l<h){let mid=(l+h)>>1;if(rs[mid].start_sec<=t+.00001)l=mid+1;else h=mid}return Math.max(0,l-1)
+}
+function sync(t=player.currentTime,force=false){
+ let abs=base()+t,duration=Number.isFinite(player.duration)?player.duration:docs[d].end-base();
+ if(!dragging){$('seek').max=duration;$('seek').value=t;$('seek').style.setProperty('--pos',100*t/Math.max(.01,duration)+'%')}
+ $('elapsed').textContent=clock(t);$('duration').textContent=clock(duration);$('abs').textContent='原片 '+clock(abs);
+ let next=locate(abs);
+ if(force||active!==next){
+ active=next;styleRows();if(!pinned)detail(active);scrollToActive()
+ }
+}
+let heard=new Set(),explicit=new Map();
+function heardThrough(t){
+ if(lastTime===null||t<lastTime){lastTime=t;return}
+ let changed=false;
+ for(let i=Math.max(0,locate(lastTime)-1);i<rows().length;i++){
+ const r=rows()[i];if(r.start_sec>t+.0001)break;
+ if(r.kind!=='未审')continue;
+ const id=d+'-'+i;
+ if(lastTime<=r.start_sec+.02&&t>=r.start_sec)heard.add(id);
+ if(heard.has(id)&&t>=Math.min(r.end_sec,base()+player.duration)-.001){
+ r.kind='确认';r.truth=r.speaker_name;drawLine(i);changed=true;dirty=true;heard.delete(id);if(i===editing)paintChoices()
+ }
+ }
+ lastTime=t;if(changed)progress()
+}
+function renderPlay(){
+ const running=!player.paused&&!player.ended;
+ $('toggle').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(running?'M6 4h4v16H6ZM14 4h4v16h-4Z':'M7 3v18l14-9Z')+'"/></svg>';
+ $('toggle').setAttribute('aria-label',running?'暂停':'播放')
+}
+function tick(){
+ if(!player.paused&&!player.seeking&&!player.ended){heardThrough(base()+player.currentTime);sync()}
+}
+let raf=0;function loop(){if(!player.paused){tick();raf=requestAnimationFrame(loop)}}
+player.onplay=()=>{renderPlay();if(lastTime===null)lastTime=base()+player.currentTime;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+player.onpause=()=>{if(!player.seeking){heardThrough(base()+player.currentTime);sync()}renderPlay()};
+player.ontimeupdate=tick;player.onloadedmetadata=()=>{player.playbackRate=rate;sync(player.currentTime,true)};
+player.onseeking=()=>{lastTime=null;heard.clear()};
+player.onseeked=()=>{lastTime=base()+player.currentTime;sync(player.currentTime,true)};
+player.onended=()=>{heardThrough(base()+player.duration);if(d+1<docs.length)load(d+1,true);else{renderPlay();tell('全部播放结束，请保存复核 JSON')}};
+function play(){
+ if(!url){tell('请先载入音频');return}
+ if(player.ended&&d===docs.length-1){load(0,true);return}
+ player.playbackRate=rate;const s=seq;player.play().catch(e=>{if(s===seq&&e.name!=='AbortError')tell('请点播放继续 · '+e.message)})
+}
+function seek(t,run=false){
+ if(!url)return;heard.clear();lastTime=null;pinned=false;follow=true;
+ t=Math.max(0,Math.min(t,Number.isFinite(player.duration)?player.duration:docs[d].end-base()));
+ player.currentTime=t;sync(t,true);if(run)play()
+}
+function jump(i,run=false){
+ i=Math.max(0,Math.min(i,rows().length-1));if(!url){pin(i);return}seek(rows()[i].start_sec-base(),run)
+}
+function pin(i){pinned=true;detail(i);styleRows()}
+function unpin(){pinned=false;detail(active);styleRows();scrollToActive()}
+function toggle(){if(player.paused)play();else player.pause()}
+$('toggle').onclick=toggle;$('prev').onclick=()=>jump(active-1);$('next').onclick=()=>jump(active+1);
+$('back').onclick=()=>seek(player.currentTime-3);$('forward').onclick=()=>seek(player.currentTime+3);
+$('track').onchange=()=>load(+$('track').value,!player.paused);
+$('seek').oninput=e=>{dragging=true;e.target.style.setProperty('--pos',100*e.target.value/e.target.max+'%');$('elapsed').textContent=clock(+e.target.value)};
+$('seek').onchange=e=>{dragging=false;seek(+e.target.value)};
+for(const x of [1,1.25,1.5,1.75,2]){
+ const k=btn(x+'×',$('speeds'),()=>{rate=x;player.defaultPlaybackRate=x;player.playbackRate=x;for(const b of $('speeds').children)b.classList.toggle('on',k===b)},x===1?'on':'')
+}
+$('follow').onclick=()=>{follow=!follow;if(follow){$('search').value='';$('filter').selectedIndex=0;buildList();unpin();scrollToActive()}styleRows()};
+for(const type of ['wheel','touchmove'])$('list').addEventListener(type,()=>{follow=false;styleRows()},{passive:true});
+function filterChanged(){follow=false;buildList();$('list').scrollTop=0}
+$('filter').onchange=filterChanged;$('search').oninput=filterChanged;
+$('release').onclick=()=>pinned?unpin():pin(active);
+function picked(r){if(explicit.has(r))return [...explicit.get(r)];return r.kind==='纠正'&&r.truth?r.truth.split('+'):[]}
+function paintChoices(){
+ const r=rows()[editing];if(!r)return;
+ for(const [i,b] of Array.from($('choices').children).entries())b.setAttribute('aria-pressed',i<7?picked(r).includes(names[i]):i===7&&r.kind==='待定');
+ $('judge').textContent=r.kind==='待定'?'待定':r.kind==='纠正'?'改为 '+r.truth:r.kind==='未审'?'沿用原判':'原判 '+r.speaker_name;
+}
+function remember(r){changes.push([d,r.index,r.kind,r.truth,r.note,picked(r)]);dirty=true}
+function assign(i,j=editing){
+ const r=rows()[j];if(!r)return;remember(r);let chosen=picked(r);
+ if(i===7&&r.kind!=='待定'){r.kind='待定';r.truth=null;explicit.delete(r)}
+ else{
+ if(i<0||i>=7)chosen=[];
+ else if(chosen.includes(names[i]))chosen=chosen.filter(x=>x!==names[i]);
+ else if(i===6||chosen.includes(names[6])||chosen.length>=2)chosen=[names[i]];
+ else chosen.push(names[i]);
+ explicit.set(r,[...chosen]);r.truth=chosen.join('+')||r.speaker_name;r.kind=eq(r.truth,r.speaker_name)?'确认':'纠正';
+ }
+ drawLine(j);paintChoices();progress()
+}
+for(const [i,name] of [...names,'待定','清空选择'].entries()){
+ let target=null;
+ const b=btn(name,$('choices'),()=>{if(!target||target[0]===d)assign(i,target?target[1]:editing);target=null},i===8?'bare':'');
+ b.onpointerdown=()=>{target=[d,editing]};b.onpointercancel=()=>target=null;el('kbd',i===8?'0':i===7?'?':String(i+1),b)
+}
+$('undo').onclick=()=>{
+ if(!changes.length)return;
+ const [m,j,k,t,n,oldPicks]=changes.pop(),r=docs[m].rows[j];explicit.set(r,oldPicks);Object.assign(r,{kind:k,truth:t,note:n});dirty=true;
+ if(m===d){drawLine(j);if(editing===j){paintChoices();$('note').value=n}}progress();tell('已撤销 '+clock(r.start_sec)+' 的修改')
+};
+$('note').onfocus=()=>{pinned=true;styleRows();$('release').textContent='回到播放';$('mode').textContent='固定修改'};
+$('note').oninput=e=>{const r=rows()[editing];r.note=e.target.value;dirty=true};
+function table(p,lines){const t=el('table','',p);lines.forEach((line,i)=>{let tr=el('tr','',t);line.forEach(v=>el(i?'td':'th',v,tr))})}
+function detail(i){
+ const r=rows()[i];if(!r)return;editing=i;
+ $('mode').textContent=pinned?'固定修改':'当前发言';$('release').textContent=pinned?'回到播放':'固定本句';
+ $('timing').textContent=r.start_sec.toFixed(2)+' – '+r.end_sec.toFixed(2)+' 秒';
+ $('sentence').textContent=r.content;$('note').value=r.note||'';
+ const a=$('prediction');a.replaceChildren();el('span',r.replay?'C 版':'原判',a);el('b',r.speaker_name,a,'pred');el('span',r.score_type+' '+r.speaker_conf.toFixed(3),a);el('span',({single:'短句',vote:'滑窗投票',fallback:'整句回退',smooth:'短句平滑'})[r.method]||r.method||'识别',a,'status');
+ paintChoices();
+ const p=$('details');p.replaceChildren();
+ if(r.windows||r.replay){
+ let g=el('div','',p,'group');el('h3','声纹对照',g);
+ if(r.decision&&r.decision!=='unchanged'){
+ const msg={whole_agrees:'仅一人获独立票，整句支持该人，改为单人。',conflict:'整句与独立票冲突，保留双人。',distinct_solo:'不同人各有独立票，保留双人。',overlap_only:'仅有重叠票，保留双人。',missing_probe:'缺少整句特征，保留双人。'};
+ el('p',msg[r.decision]||r.decision,g,'sub')
+ }
+ let votes={};for(const w of r.windows||[])for(const n of w.counts)votes[n]=(votes[n]||0)+1;
+ const parts=[['复核前',r.replay,r.replay_score],['整句判定',r.whole],['临时补样',r.trial,r.trial_score]].filter(x=>x[1]);
+ if(parts.length)table(g,parts.map(([label,v,s])=>[label,v,s==null?'':s.toFixed(3)]));
+ if(Object.keys(votes).length)el('p','窗口票数　'+Object.entries(votes).map(([k,v])=>k+' '+v).join('　'),g,'sub');
+ if(r.speaker_evidence&&dual({speaker_name:r.replay||r.speaker_name})){
+ table(g,[['人名','独立票','重叠票','最高分类输出'],...Object.entries(r.speaker_evidence).map(([k,z])=>[k,z.solo,z.shared,z.observations.length?Math.max(...z.observations.map(v=>v.probability)).toFixed(3):'—'])])}
+ if(r.windows){
+ const det=el('details','',g);det.open=winOpen;det.ontoggle=()=>{if(det.isConnected)winOpen=det.open};el('summary','逐窗查看 · 相似度 / 分类输出',det);
+ const t=el('table','',det),h=el('tr','',t);for(const k of ['定位','第一名','第二名','投票或结果'])el('th',k,h);
+ for(const w of r.windows){
+ const tr=el('tr','',t);
+ btn((w.mode==='probe'?'整句 ':w.mode==='fallback'?'回退 ':'')+(base()+w.l/16000).toFixed(2),el('td','',tr),()=>{seek(w.l/16000,true);pin(i)},'bare');
+ for(const v of [w.ranking[0],w.ranking[1]])el('td',v?v[0]+' '+v[1].toFixed(3)+' / '+v[2].toFixed(3):'—',tr);
+ el('td',w.mode==='multi'?w.counts.join('+')||'未投':w.label,tr)
+ }}
+ }
+ el('p','点击字幕跳转并连续播放。点左侧铅笔固定要改的那一句，音频继续播放。',p,'sub group');
+ $('info').scrollTop=0
+}
+document.addEventListener('keydown',e=>{
+ if($('dialog').open||e.ctrlKey||e.metaKey||e.altKey||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(active+(e.key==='ArrowLeft'?-1:1))}
+ else if(/^[0-7]$/.test(e.key)&&!e.repeat)assign(Number(e.key)-1);
+ else if(e.key==='?')assign(7);else if(e.key==='Escape')unpin()
+});
+function training(r){return (r.key||'').startsWith('BV1wGmZzMEMc_P1_44534399123')&&r.start_sec<3321.2&&r.end_sec>3316.64}
+$('stats').onclick=()=>{
+ const rs=all(),v=rs.filter(scored),p=$('report');p.replaceChildren();
+ const hits=xs=>count(xs,good)+' / '+xs.length;
+ el('p','共 '+rs.length+' 句，已判定 '+v.length+' 句，待定 '+count(rs,filters['待定'])+' 句，未审 '+count(rs,filters['未审'])+' 句。姓名组合完全一致才计为正确。',p);
+ table(p,[['分组','正确 / 合计','一致率'],...Object.entries({'全部已判定':v,'预测单人':v.filter(r=>!dual(r)&&r.score_type==='分类分'),'预测双人':v.filter(dual),'其他或原声':v.filter(filters['其他或原声']),'高分双人 ≥ 0.70':v.filter(filters['高分双人']),'低分分类 < 0.50':v.filter(low)}).map(([k,x])=>[k,hits(x),x.length?(100*count(x,good)/x.length).toFixed(1)+'%':'—'])]);
+ const compare=(x,k,label)=>{
+ const before=r=>eq(r.truth,r.replay),after=r=>eq(r.truth,r[k]);
+ return [label,x.length,count(x,before),count(x,after),count(x,r=>!before(r)&&after(r)),count(x,r=>before(r)&&!after(r))]};
+ const compared=v.filter(r=>r.replay);
+ if(compared.length){
+ el('h3','本次判定前后 · 人工标注只用于计分',p);
+ table(p,[['范围','句数','原来对','现在对','改对','改错'],compare(compared,'speaker_name','全部'),compare(compared.filter(r=>r.truth.includes('+')),'speaker_name','真实双人'),compare(compared.filter(r=>r.replay_score<.5&&r.replay!=='其他/原声'),'speaker_name','低分分类')])}
+ let w=v.filter(r=>r.whole&&r.replay),t=v.filter(r=>r.trial&&r.replay&&!training(r));
+ if(w.length||t.length){
+ el('h3','同批字幕的实验结果',p);table(p,[['范围','句数','原库对','试验对','改对','改错'],compare(w,'whole','滑窗双人 → 整句'),compare(w.filter(r=>r.truth.includes('+')),'whole','其中真实双人'),...(t.length?[compare(t,'trial','临时补样 · 排除样本')]:[])]);
+ el('p','“滑窗双人 → 整句”指无条件使用整句的对照，C 版只在整句与唯一独立票一致时改判。',p,'sub')
+ }
+ el('h3','成员明细',p);table(p,[['姓名','仅此人时正确 / 总数','漏标','多标'],...names.slice(0,6).map(k=>{
+ const truth=r=>r.truth.split('+').includes(k),pred=r=>r.speaker_name.split('+').includes(k);
+ return [k,hits(v.filter(r=>r.truth===k)),count(v,r=>truth(r)&&!pred(r)),count(v,r=>!truth(r)&&pred(r))]})]);
+ el('p','没有选择成员时沿用原判，未审句完整播放后计为确认。拖动跳过的句子仍未审。双人分数不能代表第二人也有同样强的证据。',p,'sub');
+ $('dialog').showModal()
+};
+$('close').onclick=()=>$('dialog').close();
+$('save').onclick=()=>{
+ const rows=docs.flatMap(doc=>doc.rows.map(r=>({...r,key:doc.key})));
+ const u=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));
+ const b=document.createElement('a');b.href=u;b.download='jxmn28_review.json';b.click();setTimeout(()=>URL.revokeObjectURL(u),3000);dirty=false;tell('已生成 '+rows.length+' 句的复核文件')
+};
+$('imports').onclick=()=>$('pop').hidden=!$('pop').hidden;
+document.addEventListener('click',e=>{if(!e.target.closest('#openMenu'))$('pop').hidden=true});
+function guard(){return !dirty||confirm('当前还有未保存的标注，要继续替换吗？')}
+$('import').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';$('pop').hidden=true;
+ try{
+ const data=JSON.parse(await f.text()),rs=all();
+ if(!Array.isArray(data)||data.length!==rs.length||!data.every((r,i)=>{
+ const x=rs[i];return r.key===x.key&&r.index===x.index&&r.content===x.content&&r.start_sec===x.start_sec&&r.end_sec===x.end_sec&&typeof r.note==='string'&&(r.truth===null?['待定','未审'].includes(r.kind):r.truth.split('+').every(n=>names.includes(n))&&r.truth.split('+').length<=2&&['确认','纠正'].includes(r.kind))
+ }))throw Error();
+ if(!guard())return;
+ rs.forEach((r,i)=>{let {truth,kind,note}=data[i];if(truth)kind=eq(r.speaker_name,truth)?'确认':'纠正';Object.assign(r,{truth,kind,note})});
+ dirty=false;changes=[];explicit.clear();buildList();detail(editing);progress();scrollToActive();tell('已恢复人工标注')
+ }catch{tell('文件与当前片段不一致，原标注已保留')}
+};
+$('open').onchange=async e=>{
+ const files=Array.from(e.target.files);if(!files.length)return;e.target.value='';$('pop').hidden=true;
+ if(!guard())return;player.pause();
+ try{
+ let loaded=[],audio=[];
+ for(const f of files){
+ const raw=await f.text(),get=id=>raw.split('id="'+id+'">')[1].split('</scr'+'ipt>')[0].trim(),doc=JSON.parse(get('data'));
+ const lane=doc.lanes.B||doc.lanes.A;if(!lane.rows.length||doc.sample_rate!==16000||!Number.isFinite(doc.start))throw Error();
+ const wave=get('pcm');if(!/^[A-Za-z0-9+/]+=*$/.test(wave)||wave.length%4)throw Error();
+ const items=lane.rows.map((r,index)=>{if(!Number.isFinite(r.start_sec)||!Number.isFinite(r.end_sec)||!Number.isFinite(r.speaker_conf)||typeof r.content!=='string'||typeof r.speaker_name!=='string')throw Error();
+ return {key:doc.key,index,start_sec:r.start_sec,end_sec:r.end_sec,content:r.content,speaker_name:r.speaker_name,speaker_conf:r.speaker_conf,score_type:r.score_type||'分类分',method:r.methods?.[0]||'',truth:null,kind:'未审',note:''}});
+ loaded.push({key:doc.key,start:doc.start,end:doc.end,rows:items});audio.push(wave)
+ }
+ docs=loaded;waves=audio;meta={};heard.clear();init();tell('已载入 '+docs.length+' 段。未改标的句子听完后自动确认。')
+ }catch{tell('请选择含有 PCM 的 2.5 测试 HTML')}
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+init();
+</script></body></html>

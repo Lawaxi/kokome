@@ -1,0 +1,125 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "jxmn.videos.v1"
+    },
+    "videos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bvid": {
+            "type": "string",
+            "pattern": "^BV[0-9A-Za-z]{10}$"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "start_time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mc_topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "special_topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          },
+          "notes": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "part_title": {
+                  "type": "string"
+                },
+                "cid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "duration_sec": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "page",
+                "part_title"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "qianqian",
+                "moli",
+                "ahua",
+                "dengdeng",
+                "xueji",
+                "chenzai",
+                "camera"
+              ]
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "has_other": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "bvid",
+          "date",
+          "start_time",
+          "category",
+          "mc_topic",
+          "special_topics",
+          "notes",
+          "parts",
+          "participants",
+          "has_other"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema",
+    "videos"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

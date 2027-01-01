@@ -1,0 +1,258 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "jxmn.subtitles.v1"
+    },
+    "visibility": {
+      "const": "admin"
+    },
+    "subtitle_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bvid": {
+            "type": "string",
+            "pattern": "^BV[0-9A-Za-z]{10}$"
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "failed"
+            ]
+          },
+          "algorithm": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "participants": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "qianqian",
+                    "moli",
+                    "ahua",
+                    "dengdeng",
+                    "xueji",
+                    "chenzai",
+                    "camera"
+                  ]
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "has_other": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "participants",
+              "has_other"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "severity": {
+                  "enum": [
+                    "info",
+                    "warning",
+                    "error"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "severity"
+              ]
+            },
+            "minItems": 0
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "cid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "duration_sec": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "start_sec": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "end_sec": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "content": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "speaker_name": {
+                        "type": "string"
+                      },
+                      "speaker_ids": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "qianqian",
+                            "moli",
+                            "ahua",
+                            "dengdeng",
+                            "xueji",
+                            "chenzai",
+                            "camera"
+                          ]
+                        },
+                        "minItems": 0,
+                        "uniqueItems": true
+                      },
+                      "public_member_ids": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "ahua",
+                            "dengdeng",
+                            "moli",
+                            "qianqian",
+                            "xueji"
+                          ]
+                        },
+                        "minItems": 0,
+                        "uniqueItems": true
+                      },
+                      "speaker_conf": {
+                        "type": "object"
+                      },
+                      "score_type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "start_sec",
+                      "end_sec",
+                      "content",
+                      "speaker_name",
+                      "speaker_ids",
+                      "public_member_ids",
+                      "speaker_conf",
+                      "score_type"
+                    ]
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "page",
+                "cid",
+                "duration_sec",
+                "rows"
+              ]
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "set_id",
+          "bvid",
+          "created_at",
+          "status",
+          "algorithm",
+          "input",
+          "issues",
+          "parts"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "complete"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "parts": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "parts": {
+                  "maxItems": 0
+                },
+                "issues": {
+                  "contains": {
+                    "properties": {
+                      "severity": {
+                        "const": "error"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema",
+    "visibility",
+    "subtitle_sets"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

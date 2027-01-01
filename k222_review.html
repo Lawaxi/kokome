@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双人发言复核 · 见习魔女</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4fa;color:#202039;font:16px/1.65 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:810px;margin:5vh auto;padding:0 18px}article{background:white;border-radius:18px;padding:clamp(16px,4vw,34px);box-shadow:0 10px 35px #2d175109}
+header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:16px;justify-content:space-between}
+h1{font-size:21px;margin:0}b{color:#5535af}small,#meta{color:#626682;font-size:14px}
+button,select{font:inherit;border-radius:10px;cursor:pointer;color:inherit;background:white;border:1px solid #d5d8e9;padding:8px 13px}
+button:hover,button.on{color:#5736b9;background:#f4f0ff;border-color:#6e50c5}
+button:disabled{opacity:.55}progress{width:100%;accent-color:#6947c8;height:9px;margin-bottom:18px}
+#text{font-size:23px;min-height:105px;margin:12px 0 18px;font-weight:600}
+#answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}#answers button{padding:14px;text-align:left}
+#status{margin-top:16px;color:#5339ab;min-height:1.7em}#status.bad{color:#ac2230}#replay{background:#6142c4;color:white}
+@media(max-width:550px){#answers{grid-template-columns:1fr}main{margin:12px auto}}
+:root{--purple:#6142c4}
+[hidden]{display:none!important}
+#videoPanel{min-width:0}
+.watchBar,.sourceTabs,#videoTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.watchBar{margin-bottom:12px}
+.sourceTabs{background:#f0eff7;padding:3px;border-radius:10px;gap:2px}
+#videoPanel button,#videoPanel select,#original{padding:6px 10px;font-size:14px;line-height:1.5;border-radius:7px}
+.sourceTabs button{border:0;color:#5b607a;background:transparent}
+.sourceTabs button[aria-pressed=true]{color:white;background:var(--purple)}
+#original{color:var(--purple);font-weight:600;text-decoration:none;margin-left:auto}
+#original:hover{background:#f3f0ff}
+#screen{background:#171728;aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden}
+#screen iframe{border:none;width:100%;height:100%;display:block}
+#videoTools{margin:12px 0 6px}
+#targetTime{font-size:13px;font-variant-numeric:tabular-nums;color:#514471}
+body.audioMode :is(#lead,#screen,#videoTools,#videoHint){display:none}
+body:not(.audioMode) .audioOnly{display:none!important}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #a79be6;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+
+main{max-width:1390px;margin:4vh auto}
+article{padding:clamp(16px,2vw,28px)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(365px,1fr);gap:clamp(16px,2vw,30px)}
+#text{min-height:68px;line-height:1.5;font-size:clamp(18px,1.7vw,24px)}
+#answers button{padding:12px;font-size:15px}
+#answers{margin:16px 0}
+nav button,nav select{padding:7px 10px;font-size:14px}
+#status{margin-top:10px}#meta{color:#6142c4}
+body.audioMode main{max-width:820px}
+body.audioMode .workspace{display:block}
+@media(max-width:870px){.workspace{display:block}main{margin:12px auto;max-width:740px}#meta{margin-top:16px}}
+@media(max-width:550px){main{padding:0 8px}#answers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main><header><h1>见习魔女 · 双人发言复核</h1><select id="scope"><option value="pending">只看未分型</option><option value="guest">有其他人的录播</option><option value="fixed">原两段</option></select></header>
+<article><div id="count"></div><progress id="progress"></progress><div class="workspace"><div id="dualSlot"><div id="videoPanel">
+  <div class="watchBar">
+    <div class="sourceTabs" aria-label="播放来源">
+      <button id="useVideo" aria-pressed="true">B 站视频</button>
+      <button id="useAudio" aria-pressed="false">本地音频</button>
+    </div>
+    <select id="lead" aria-label="视频提前播放">
+      <option value="0">从本句开始</option><option value="1" selected>提前 1 秒</option>
+      <option value="3">提前 3 秒</option><option value="5">提前 5 秒</option>
+    </select>
+    <a id="original" target="_blank" rel="noopener noreferrer">原片 ↗</a>
+  </div>
+  <div id="screen"></div>
+  <div id="videoTools">
+    <button id="again">从本句重播</button><span id="targetTime"></span>
+  </div>
+  <small id="videoHint">在播放器内暂停或调速。未自动播放时点击画面，无法加载时点「原片」。</small>
+</div>
+</div><div><div id="meta"></div><div id="text"></div>
+<nav class="audioOnly"><button id="replay">空格 · 重听</button><button id="around">听前后 1 秒</button><select id="speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></nav>
+<div id="answers"><button id="one"></button><button id="two"></button><button id="split">3　前后两人各说一段</button><button id="both">4　两人同时在说</button></div>
+<nav><button id="back">← 上一条</button><button id="next">下一条 →</button><button id="skip">0 · 听不清</button><button id="clear">撤销本条补标</button></nav>
+<div id="status"></div><small>如果只是插了一个字或简短附和，选主要说话人。两人都有实质发言时选 3 或 4。数字键保存并继续，原始姓名不变。摄像头仍归「其他」。</small></div></div></article></main>
+<script>
+const $=id=>document.getElementById(id),a=new Audio(),ids=['skip','one','two','split','both']
+let all=[],items=[],ver,i=0,busy=false,ready=false,request=0,timer,bv='',url=''
+// All cue times are within a clip. Both player links need the time in the source P.
+const videoPanel=$('videoPanel')
+let video=true, target=null
+function stamp(t){
+ const n=Math.max(0,Math.round(t*100))
+ return [Math.floor(n/360000),Math.floor(n/6000)%60,Math.floor(n/100)%60].map(x=>String(x).padStart(2,'0')).join(':')+'.'+String(n%100).padStart(2,'0')
+}
+function releaseVideo(){
+ $('screen').replaceChildren()
+}
+function cue(doc,row,slot,autoplay=true,lead=Number($('lead').value)){
+ const parent=$(slot)
+ if(videoPanel.parentNode!==parent){releaseVideo();parent.appendChild(videoPanel)}
+ if(!row||!doc){
+  releaseVideo();target=null;videoPanel.hidden=true;return
+ }
+ videoPanel.hidden=false
+ target={doc,row,slot}
+ const match=/^(BV[0-9a-zA-Z]{10})_P([1-9]\d*)_(\d+)$/.exec(doc.videoKey||'')
+ const ok=match&&match[1]===doc.bv
+ const page=ok?match[2]:'1'
+ const start=Number(doc.offset)+Number(row.start),end=Number(doc.offset)+Number(row.end)
+ if(!Number.isFinite(start+end)||!/^BV[0-9a-zA-Z]{10}$/.test(doc.bv)){
+  releaseVideo();$('original').removeAttribute('href');$('targetTime').textContent='无法解析视频信息';return
+ }
+ const t=Math.max(0,Math.floor(start-lead+.000001))
+ $('targetTime').textContent='P'+page+' · '+stamp(start)+' – '+stamp(end)
+ $('original').href='https://www.bilibili.com/video/'+doc.bv+'/?p='+page+'&t='+t
+ if(!video)return
+ const params=new URLSearchParams({bvid:doc.bv,p:page,t:String(t),autoplay:autoplay?'1':'0',muted:'0',danmaku:'0'})
+ if(ok)params.set('cid',match[3])
+ const frame=document.createElement('iframe')
+ frame.title='B 站录播参考 · '+doc.bv
+ frame.referrerPolicy='strict-origin-when-cross-origin'
+ frame.allow='autoplay; fullscreen; picture-in-picture'
+ frame.allowFullscreen=true
+ frame.src='https://player.bilibili.com/player.html?'+params
+ $('screen').replaceChildren(frame)
+}
+function repeatVideo(lead){
+ if(video&&target)cue(target.doc,target.row,target.slot,true,lead)
+}
+function setSource(isVideo){
+ video=isVideo
+ document.body.classList.toggle('audioMode',!video)
+ $('useVideo').setAttribute('aria-pressed',String(video))
+ $('useAudio').setAttribute('aria-pressed',String(!video))
+ releaseVideo()
+}
+$('again').onclick=()=>repeatVideo()
+$('lead').onchange=()=>{$('lead').blur();repeatVideo()}
+
+const label=n=>n.replace('其他/原声','其他')
+const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
+function msg(v,err=false){$('status').textContent=v;$('status').className=err?'bad':''}
+function stop(){clearInterval(timer);a.pause()}
+function play(pad=.1){
+ if(!ready||busy)return
+ if(video)return repeatVideo()
+ stop()
+ const r=items[i];a.playbackRate=+$('speed').value;a.currentTime=Math.max(0,r.start-pad)
+ a.play().catch(()=>msg('点击重听开始播放'))
+ timer=setInterval(()=>{if(a.currentTime>=r.end+pad||a.ended)stop()},20)
+}
+function state(){
+ const r=items[i],m=r?.role
+ const done=items.filter(x=>x.role).length
+ $('progress').max=items.length||1;$('progress').value=done
+ $('count').textContent='已处理 '+done+' / '+items.length+'　·　待定 '+items.filter(x=>x.role?.kind==='uncertain').length
+ const selected=m?.kind==='brief'?1+r.truth.split('+').indexOf(m.primary):({handoff:3,overlap:4,uncertain:0})[m?.kind]
+ ids.forEach((id,j)=>$(id).classList.toggle('on',selected===j))
+}
+async function show(auto){
+ const t=++request;stop();ready=false;state()
+ const r=items[i]
+ cue(r,r,'dualSlot',auto)
+ if(!r){$('text').textContent='本组没有待显示的双人标注';$('meta').textContent='';msg('请切换分组');return}
+ const [x,y]=r.truth.split('+').map(label)
+ $('meta').textContent=r.bv+'　'+time(r.offset+r.start)+'　·　'+(i+1)+' / '+items.length+'　·　'+x+' 和 '+y
+ $('one').textContent='1　'+x+' 主讲';$('two').textContent='2　'+y+' 主讲';$('text').textContent=r.text
+ if(video){
+  ready=true;msg(r.role?'已补标，可重新选择':'观察发言后选择类型，空格重播本句')
+  return
+ }
+ try{
+  if(bv!==r.bv){
+   msg('读取本地音频…')
+   const res=await fetch('wav/'+r.bv);if(!res.ok)throw Error((await res.json()).error)
+   const blob=await res.blob();if(t!==request)return
+   if(url)URL.revokeObjectURL(url)
+   bv='';url=URL.createObjectURL(blob)
+   await new Promise((resolve,reject)=>{a.onloadedmetadata=resolve;a.onerror=()=>reject(Error('音频加载失败'));a.src=url})
+   if(t!==request)return
+   bv=r.bv
+  }
+  if(t!==request||video)return
+  ready=true;msg(r.role?'已补标，可重新选择':'请选择发言类型')
+  if(auto)play()
+ }catch(e){
+  if(t!==request)return
+  setSource(true);await show(false);msg('本地音频不可用，已切回视频。'+e.message,true)
+ }
+}
+function switchMode(next){
+ if(busy||next===video||!items[i])return
+ stop();setSource(next);show(true)
+}
+$('useAudio').onclick=()=>switchMode(false)
+$('useVideo').onclick=()=>switchMode(true)
+function group(){
+ const scope=$('scope').value
+ items=all.filter(r=>scope==='pending'?!r.role:scope.startsWith('BV')?r.bv===scope:r.group===scope);i=Math.max(0,items.findIndex(r=>!r.role));show(true)
+}
+function move(n){if(!busy&&items.length){i=(i+n+items.length)%items.length;show(true)}}
+async function save(choice){
+ if(busy||!ready)return
+ stop();busy=true;$('scope').disabled=true;msg('正在保存…')
+ try{
+  const r=items[i],res=await fetch('role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idx:all.indexOf(r),version:ver,choice})})
+  const v=await res.json();if(!res.ok)throw Error(v.error)
+  ver=v.version;r.role=v.role;state()
+  if(choice==='clear'){msg('已撤销补标');return}
+  for(let j=1;j<items.length;j++){const n=(i+j)%items.length;if(!items[n].role){i=n;busy=false;show(true);return}}
+  msg('本组已保存，可切换分组或退出。')
+ }catch(e){msg(e.message,true)}finally{busy=false;$('scope').disabled=false}
+}
+ids.forEach((id,j)=>$(id).onclick=()=>save(String(j)))
+$('scope').onchange=()=>{$('scope').blur();group()};$('speed').onchange=()=>{a.playbackRate=+$('speed').value;$('speed').blur()}
+$('replay').onclick=()=>play();$('around').onclick=()=>play(1);$('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('clear').onclick=()=>save('clear')
+document.onkeydown=e=>{if(e.target.tagName==='SELECT'||e.repeat)return
+ if(e.code==='Space'){e.preventDefault();play()}
+ if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)
+ if(/^[0-4]$/.test(e.key))save(e.key)}
+fetch('data').then(r=>r.json()).then(d=>{all=d.queue;ver=d.version;for(const bv of new Set(all.map(r=>r.bv)))$('scope').add(new Option(bv,bv))
+ $('scope').value=all.some(r=>!r.role)?'pending':all[0].group;group()}).catch(e=>msg(e.message,true))
+</script></html>

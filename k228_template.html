@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>见习魔女 · N 实验回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#202438;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1150px;margin:auto;padding:22px}header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;margin:10px 0}b,a{color:#5a3caa}select{border:1px solid #d8dbe8;border-radius:8px;background:white;color:inherit;padding:8px;font:inherit;max-width:100%}.table{border:1px solid #e1e3ec;border-radius:12px;overflow:auto;background:white}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:9px 12px;border-bottom:1px solid #ecedf2}th{font-size:13px;background:#f9f9fc;color:#62697d}tr:last-child td{border:0}tr:hover{background:#f3effe}#metrics tr:last-child{background:#efebfc;color:#4b318c}small,p{color:#676e83}p{font-size:13px}.bar{margin:20px 0 10px}#lines td:nth-child(2){white-space:normal;min-width:180px}#lines td:nth-child(7){font-weight:600}#lines tr.bad td:nth-child(7){color:#b03f39}#lines tr.ok td:nth-child(7){color:#187955}a{text-decoration:none}a:hover{text-decoration:underline}
+</style>
+<main><header><h1><b>jxmn</b>　N 实验回放 <small>2.28</small></h1><select id="video" aria-label="选择录播"></select></header>
+<p id="note"></p>
+<div class="table"><table><thead><tr><th>访客策略</th><th>严格命中</th><th>库内独讲</th><th>纯其他</th><th>双人全对</th><th>少于两轨</th><th>至少两轨</th><th>单误双</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p>严格命中要求姓名集合一致。双人按本句内有活动的匿名声轨数分组，轨道数不等于真实人数。手动使用实验设定的访客开关，自动只使用候选名单和音频证据。样本参与过调试，部分场次只抽审了部分句子。</p>
+<div class="bar"><select id="filter" aria-label="筛选句子"><option value="change">新旧手动改判</option><option value="auto">新旧自动改判</option><option value="wrong">新手动仍判错</option><option value="dual">双人发言</option><option value="missing">双人但少于两轨</option><option value="pending">双人待分型</option><option value="all">全部台词</option></select><small id="info"></small></div>
+<div class="table"><table><thead><tr><th>原片 ↗</th><th>字幕</th><th>轨数</th><th>人工标注</th><th>类型</th><th>旧手动</th><th>新手动</th><th>旧自动</th><th>新自动</th></tr></thead><tbody id="lines"></tbody></table></div>
+<p>点时间打开 B 站原片，提前 1 秒。此页只读，修改标注请使用 N → 3 或 N → 8，再运行 N → 7 更新报告。</p></main>
+<script>
+const clips=/*DATA*/[], el=id=>document.getElementById(id),sel=el('video'),filter=el('filter'), fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+function fill(body,values){
+ const row=body.insertRow()
+ for(const v of values)row.insertCell().textContent=v
+ return row
+}
+function show(){
+ const d=clips[+sel.value],s=d.summary,metrics=el('metrics'),lines=el('lines'),p=s.paired['Manual/Hybrid']
+ metrics.replaceChildren();lines.replaceChildren()
+ el('note').textContent=(d.lane==='holdout'?'声纹库排除同 BV':'完整声纹库')+'　·　已标 '+s.scores.Hybrid.labelled+' / '+s.total+' 句　·　新手动改对 '+p.fixed+' 句，改错 '+p.broken+' 句　·　新手动与新自动分歧 '+s.paired['Hybrid/Blind'].different+' 句'
+ for(const [name,title] of [['Manual','旧手动'],['Guard','旧自动'],['Hybrid','新手动'],['Blind','新自动']]){
+  const m=s.scores[name],ratio=(x,y)=>m[y]?m[x]+' / '+m[y]:'—'
+  fill(metrics,[title,ratio('strict','labelled'),ratio('single_ok','single'),ratio('visitor_ok','visitor'),ratio('dual_exact','dual'),ratio('dual_fewer_tracks_exact','dual_fewer_tracks'),ratio('dual_multiple_tracks_exact','dual_multiple_tracks'),m.single_as_dual])
+ }
+ const names={brief:'短插话',overlap:'重叠',handoff:'接话',single:'独讲',visitor:'其他'}
+ for(const r of d.rows){
+  const dual=r.truth?.includes('+')
+  if(!({change:r.change,auto:r.auto_change,wrong:r.correct===false,dual,missing:dual&&r.tracks<2,pending:dual&&!r.kind,all:true})[filter.value])continue
+  const row=fill(lines,['',r.text,r.tracks,r.truth||'未定',names[r.kind]||(dual?'待分型':'—'),r.before,r.after,r.guard,r.blind])
+  row.className=r.correct===null?'':r.correct?'ok':'bad'
+  const a=document.createElement('a');a.href='https://www.bilibili.com/video/'+encodeURIComponent(d.bv)+'?p='+d.page+'&t='+Math.max(0,Math.floor(r.start)-1)
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent=fmt(r.start);row.cells[0].append(a)
+ }
+ el('info').textContent='显示 '+lines.rows.length+' 句'
+}
+clips.forEach((d,i)=>sel.add(new Option(d.bv+' · P'+d.page,i)))
+if(clips.length){sel.selectedIndex=clips.reduce((a,d,i)=>d.summary.paired['Manual/Hybrid'].different>clips[a].summary.paired['Manual/Hybrid'].different?i:a,0);sel.onchange=filter.onchange=show;show()}
+</script></html>

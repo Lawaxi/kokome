@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>声纹对照 · 见习魔女</title>
+<style>
+:root{--ink:#222839;--sub:#646d80;--line:#e5e7ed;--mint:#08725a;--red:#b33f28;--violet:#5845ae;--pale:#f0edff}
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:var(--ink);font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1540px;margin:auto;padding:20px 3vw}header,.bar,.player,.tags{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:14px}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px}.tag{font-weight:700;letter-spacing:1px;font-size:12px;color:var(--violet);border:1px solid #d5cbff;padding:4px 9px;border-radius:6px}.sub,small{color:var(--sub);font-size:12px}
+select,button,input{font:inherit;color:inherit;background:white;border:1px solid #dfe1e9;border-radius:8px;padding:7px 10px;cursor:pointer}button:hover,select:hover{border-color:#a298e7}button.on{background:var(--violet);color:white}
+.card{background:white;box-shadow:0 2px 5px #22213806;border:1px solid var(--line);border-radius:13px}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0;padding:13px 4px}.stat{padding:0 18px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat b{display:block;font-size:21px}
+.good{color:var(--mint)}.bad{color:var(--red)}.push{margin-left:auto}
+summary{cursor:pointer;padding:11px 15px;font-weight:600}details{margin:12px 0;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:7px 11px;border-top:1px solid var(--line)}th{font-size:12px;color:var(--sub);background:#fafbfc}td:first-child,th:first-child{text-align:left}tr.selected{background:var(--pale)}
+.player{position:sticky;top:0;background:#f5f6fa;z-index:2;padding:10px 0}audio{flex:1;min-width:210px;height:38px}.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(395px,1fr);gap:14px;margin-top:12px;align-items:start}
+#lines{height:clamp(370px,59vh,820px);overflow:auto}.line{display:grid;grid-template-columns:70px 1fr;gap:9px;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:12px 15px;text-align:left}.line:hover{background:#f8f7ff}.line.now{background:var(--pale);box-shadow:inset 3px 0 var(--violet)}.line small{line-height:1.9}.tags{font-size:13px;margin-bottom:3px}.tags b{font-size:14px}.tags em{font-size:12px;font-style:normal}.detail{padding:17px;overflow:auto}.detail p{margin:9px 0}.detail table{font-size:13px}.detail td,.detail th{padding:6px}.badge{color:var(--violet);background:var(--pale);border-radius:5px;padding:3px 7px;font-size:12px}#compare tr{cursor:pointer}#compare tr:hover{background:#f3f1ff}#filter{max-width:225px}#query{width:146px;cursor:text}#message{padding:8px;color:var(--red)}#message:empty{display:none}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:0 9px}.stat b{font-size:17px}.line{grid-template-columns:58px 1fr}.push{margin:0}main{padding:12px}#lines{height:47vh}}
+</style></head><body><main>
+<header><span class="tag">JXMN　2.15</span><h1>声纹对照</h1><span id="meta" class="sub"></span><select id="run" class="push" aria-label="测试范围"></select></header>
+<div class="bar" id="modes"></div>
+<section class="card strip" id="stats"></section>
+<details class="card"><summary>全部算法 · 点行切换　<span class="sub">固定用 C 作对照，双人不计先后</span></summary><table id="compare"></table></details>
+<div class="player"><select id="clip" aria-label="选择录播"></select><audio id="audio" controls></audio>
+<select id="speed" aria-label="播放速度"><option>1×</option><option>1.25×</option><option>1.5×</option><option>1.75×</option><option>2×</option></select><label><input type="checkbox" id="follow" checked>跟随播放</label></div>
+<div id="message"></div>
+<div class="bar"><select id="filter" aria-label="筛选"><option>全部字幕</option><option>与 C 不同</option><option>相对 C 改对</option><option>相对 C 改错</option><option>仍然错</option><option>真实双人</option><option>B 低分类分</option><option>预测双人</option><option>短于 1 秒</option><option>两个模型意见不同</option><option>正确但 B 低分</option><option>未审或待定</option><option>时间偏移后变化</option></select>
+<select id="person" aria-label="涉及人物"><option>全部人物</option></select><input id="query" type="search" placeholder="搜台词"><small id="count"></small>
+<button id="prev" class="push">上一句</button><button id="next">下一句</button></div>
+<div class="grid"><section class="card" id="lines"></section><aside class="detail card" id="detail"></aside></div>
+<p class="sub" style="margin-top:14px">只读试听 · 上方指标覆盖当前声纹设置下的所有已审字幕，筛选仅改变列表。未审和待定不计分。公开五人的多标与漏标按人次统计。更改人工判定请使用原连续复核页。</p>
+</main>
+<script id="payload" type="application/json">%%JSON%%</script>
+<!--AUDIO215-->
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=JSON.parse($('payload').textContent),A=$('audio'),keys=Object.keys(D.modes);
+let mode='M',doc=0,run=D.runs.full,visible=[],selected=null,stop=null,url='',epoch=0,lastActive=-1;
+const eq=(a,b)=>!!a&&!!b&&a.split('+').sort().join('+')===b.split('+').sort().join('+');
+const caption=r=>D.clips[doc].text[r.index],stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(x=>String(x).padStart(2,'0')).join(':');
+function add(parent,tag,text,cls=''){const x=document.createElement(tag);x.textContent=text;x.className=cls;parent.append(x);return x}
+function row(t,values,head=false){const tr=add(t,'tr','');values.forEach(v=>add(tr,head?'th':'td',v));return tr}
+function ratio(s){return s.n?s.ok+' / '+s.n:'—'}
+function gain(r){const c=eq(r.truth,r.pred.C),m=eq(r.truth,r.pred[mode]);return !r.truth?'待核':m?(c?'正确':'改对'):(c?'改错':'仍错')}
+function stats(){
+ $('stats').replaceChildren();const s=run.scores[mode],a=s.all;
+ for(const [k,v,style] of [['整句完全正确',a.n?(a.ok/a.n*100).toFixed(1)+'%　'+a.ok+'/'+a.n:'未计分'],['相对 C 改对 / 改错',a.n?a.gain+' / '+a.loss:'—'],['真实双人',ratio(s.dual)],['低分组',ratio(s.low)],['五人多标 / 漏标',a.n?s.public.extra+' / '+s.public.missed:'—']]){
+ const box=add($('stats'),'div','','stat');add(box,'small',k);add(box,'b',v,style||'')}
+ $('modes').replaceChildren();for(const k of keys){const b=add($('modes'),'button',k+' '+D.modes[k],k===mode?'on':'');b.onclick=()=>{mode=k;render()}}
+ const t=$('compare');t.replaceChildren();row(t,['方案','整体','相对 C 修正 / 损失','原低分','短句','真实双人','误报双人','五人多标 / 漏标','臣在单独→成员','时间偏移仍正确'],true);
+ for(const k of keys){const m=run.scores[k],n=m.all.n;const tr=row(t,[k+' '+D.modes[k],ratio(m.all),n?m.all.gain+' / '+m.all.loss:'—',ratio(m.low),ratio(m.short),ratio(m.dual),n?m.false_dual:'—',n?m.public.extra+' / '+m.public.missed:'—',n?m.public.staff_only_as_member:'—',m.jitter?m.jitter.all_correct+' / '+m.jitter.n:'—']);if(k===mode)tr.className='selected';tr.onclick=()=>{mode=k;render()}}
+}
+function eligible(r){
+ const who=$('person').value,low=r.Bscore<.5&&r.pred.B!=='其他/原声';
+ if($('person').selectedIndex&&![r.truth,r.pred.C,r.pred[mode]].some(n=>n?.split('+').includes(who)))return false;
+ if(!caption(r).includes($('query').value.trim()))return false;
+ return [true,!eq(r.pred[mode],r.pred.C),gain(r)==='改对',gain(r)==='改错',gain(r)==='仍错',r.truth?.includes('+'),low,r.pred[mode].includes('+'),r.end-r.start<1,r.evidence?.camp!==r.evidence?.wesp,low&&eq(r.truth,r.pred[mode]),!r.truth,r.jitter?.some(s=>!eq(s[mode],r.pred[mode]))][$('filter').selectedIndex]
+}
+function show(r,scroll){
+ if(selected)$('line'+selected.index)?.classList.remove('now');selected=r;
+ const p=$('detail');p.replaceChildren();
+ if(!r){add(p,'p','没有符合筛选条件的句子。','sub');return}
+ const node=$('line'+r.index);node?.classList.add('now');if(scroll&&node){let list=$('lines');list.scrollTop+=node.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight*.32}
+ add(p,'span',r.start.toFixed(2)+' – '+r.end.toFixed(2)+' 秒　'+r.method,'badge');
+ add(p,'p',caption(r));const bar=add(p,'div','','bar');
+ for(const [label,pad] of [['只听这句',0],['带前后各一秒',1],['从此连续播放',-1]])add(bar,'button',label).onclick=()=>seek(r,pad);
+ add(p,'p','B　'+r.pred.B+'　'+r.Bscore.toFixed(3)+'　　C　'+r.pred.C+'　'+r.Cscore.toFixed(3),'sub');
+ add(p,'h2',mode+'　'+r.pred[mode]+'　·　人工 '+(r.truth||'未定'));
+ add(p,'p',r.reason[mode]||(mode==='B'?'枝江适配判定':mode==='C'?'当前正式判定':'沿用 C 判定'),'sub');
+ if(r.jitter)add(p,'p','提前 160 ms　'+r.jitter[0][mode]+'　推后 160 ms　'+r.jitter[1][mode],'sub');
+ const e=r.evidence;if(!e)return;
+ add(p,'p','窗口领先顺序　'+(e.windows.join(' → ')||'无')+'　　整句探测　'+(e.whole||'无'));
+ if(e.two)add(p,'p','分时领先　'+e.two+'　较弱一段的分类权重 '+e.strength);
+ if(e.scene)add(p,'p','同场近邻　'+e.scene[0]+'　相似度 '+e.scene[1]+'　领先 '+e.scene[2],'sub');
+ const t=add(p,'table','');row(t,['人物','联合','余弦','CAM++','WeSpk','来源'],true);
+ D.labels.forEach((k,i)=>{const tr=row(t,[k,...e.scores.map(v=>v[i].toFixed(3))]);if(r.pred[mode].split('+').includes(k))tr.className='selected'});
+ add(p,'p','联合和两个分类头显示加权后的分类概率，余弦和来源列显示相似度。它们均不能直接当作准确率。其他/原声的原分是拒识分。','sub');
+}
+function render(){
+ stats();const old=selected?.index;visible=run.rows.filter(r=>r.doc===doc&&eligible(r));
+ $('lines').replaceChildren();$('count').textContent=visible.length+' 句';
+ for(const r of visible){const b=add($('lines'),'button','','line');b.id='line'+r.index;add(b,'small',stamp(r.start));const x=add(b,'div',''),h=add(x,'div','','tags');
+ add(h,'b',r.pred[mode]);if(!eq(r.pred.C,r.pred[mode]))add(h,'small','C　'+r.pred.C);
+ const status=gain(r);add(h,'em',status,['正确','改对'].includes(status)?'good':r.truth?'bad':'sub');if(r.truth&&!eq(r.truth,r.pred[mode]))add(h,'small','人工　'+r.truth);add(x,'span',caption(r));b.onclick=()=>seek(r,-1)}
+ show(visible.find(r=>r.index===old)||visible[0],true);lastActive=-1
+}
+function audio(){
+ A.pause();stop=null;epoch++;if(url)URL.revokeObjectURL(url);selected=null;
+ const raw=atob($('pcm'+doc).textContent.trim()),pcm=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)pcm[i]=raw.charCodeAt(i);
+ const header=new ArrayBuffer(44),v=new DataView(header);
+ function str(i,s){for(let k=0;k<s.length;k++)v.setUint8(i+k,s.charCodeAt(k))}
+ str(0,'RIFF');v.setUint32(4,pcm.length+36,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length,true);
+ url=URL.createObjectURL(new Blob([header,pcm],{type:'audio/wav'}));A.src=url;A.load();speed();render()
+}
+function speed(){A.defaultPlaybackRate=A.playbackRate=parseFloat($('speed').value)}
+function seek(r,pad){
+ if(!r)return;const id=++epoch;show(r,true);$('message').textContent='';
+ const start=D.clips[doc].start;
+ function play(){if(epoch!==id)return;stop=pad>=0?r.end-start+pad:null;
+ A.currentTime=Math.max(0,r.start-start-Math.max(pad,0));speed();A.play().catch(e=>{if(epoch===id)$('message').textContent=e.message})}
+ if(A.readyState)play();else A.addEventListener('loadedmetadata',play,{once:true})
+}
+function tick(){
+ if(stop!==null&&A.currentTime>=stop){A.pause();stop=null;return}
+ if(stop===null&&$('follow').checked&&!A.paused){
+ const t=A.currentTime+D.clips[doc].start,r=visible.find(x=>x.start<=t&&x.end>t);
+ if(r&&r.index!==lastActive){lastActive=r.index;show(r,true)}}
+}
+function frame(){if(!A.paused){tick();requestAnimationFrame(frame)}}
+A.onplay=()=>requestAnimationFrame(frame);A.ontimeupdate=tick;A.onended=()=>{stop=null};
+$('speed').onchange=speed;$('clip').onchange=()=>{doc=$('clip').selectedIndex;audio()};
+$('run').onchange=()=>{run=D.runs[$('run').value];$('filter').options[12].disabled=!run.scores.C.jitter;if(!run.scores.C.jitter&&$('filter').selectedIndex===12)$('filter').selectedIndex=0;render()};
+for(const id of ['filter','person','query'])$(id).oninput=render;
+$('prev').onclick=()=>seek(visible[visible.indexOf(selected)-1],0);$('next').onclick=()=>seek(visible[visible.indexOf(selected)+1],0);
+D.labels.concat('其他/原声').forEach(k=>add($('person'),'option',k));D.clips.forEach(d=>add($('clip'),'option',d.key.split('_')[0]));
+Object.keys(D.runs).forEach(k=>add($('run'),'option',k==='full'?'完整声纹库':'排除同 BV').value=k);
+$('filter').options[12].disabled=!run.scores.C.jitter;
+$('meta').textContent=D.bank_size+' 条声纹　·　'+D.created.replace('T',' ')+'　·　只读';
+audio()
+</script></body></html>

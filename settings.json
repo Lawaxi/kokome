@@ -1,0 +1,18 @@
+{
+ "uid":3493292834556007,
+ "collections":{
+ "8454333":["直播排练","rehearsal",null],
+ "8454480":["阿花个播","solo","ahua"],
+ "8454676":["等等个播","solo","dengdeng"],
+ "8454597":["茉莉个播","solo","moli"],
+ "8454295":["千千个播","solo","qianqian"],
+ "8552325":["路演直播","street_performance",null]},
+ "members":{
+ "ahua":["阿花","花","active"],
+ "dengdeng":["等等","等","active"],
+ "moli":["茉莉","茉","active"],
+ "qianqian":["千千","千","active"],
+ "xueji":["血姬","姬","active"],
+ "yunquan":["云犬","云","graduated"]},
+ "aligner_cpu":false,"threshold":0.55,"margin":0.10,"diar_env":"jxmn-diarization"
+}
