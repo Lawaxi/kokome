@@ -1,0 +1,9 @@
+{
+  "version":"jxmn-2.8",
+  "replace_rules":[
+    {"id":"brand", "pattern":"见习魔女\\s*kokome", "target":"见习魔女kokome", "ignore_case":true},
+    {"id":"mc_topic", "pattern":"(?<![A-Za-z])M\\s*C\\s*(?:花题|话题)", "target":"MC话题", "ignore_case":true},
+    {"id":"moon", "pattern":"月神下的祈[祷禱]", "target":"月神下的祈祷"}
+  ],
+  "fuzzy_groups":[]
+}

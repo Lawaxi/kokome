@@ -1,0 +1,34 @@
+# 默认忽略根目录新增内容，包括 models、work、.jxmn-vad、.jxmn-vp、
+# .running、config.json、cookies.txt、导入清单及本地目录扫描结果。
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/使用说明.txt
+!/requirements.txt
+!/config.example.json
+!/main.py
+!/prepare.py
+!/start.cmd
+
+# 识别引擎、复核页面、热词与纠错规则
+!/engine/
+/engine/**
+!/engine/*.py
+!/engine/LICENSE.zhijiang
+!/engine/review.html
+!/engine/config/
+!/engine/config/hotwords.json
+!/engine/config/correction_rules.json
+!/engine/zj/
+!/engine/zj/*.py
+
+# 仅提交迁移并校验后的四个声纹文件，不提交采样音频和临时文件。
+!/bank/
+/bank/**
+!/bank/six/
+!/bank/seven/
+!/bank/six/jxmn_dual.npz
+!/bank/six/sources.json
+!/bank/seven/jxmn_dual.npz
+!/bank/seven/sources.json

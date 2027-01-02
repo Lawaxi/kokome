@@ -1,0 +1,6 @@
+numpy
+requests
+yt-dlp
+qwen-asr
+huggingface-hub>=0.34.0,<1.0
+onnx
