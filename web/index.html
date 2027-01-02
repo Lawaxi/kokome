@@ -15,6 +15,41 @@
     <title>见习魔女KOKOME</title>
   </head>
   <body>
+    <style>
+      #welcome{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 46%,#fffdfa 0%,#fff4f6 33%,#fde3ef 78%);color:#9f4269;transition:opacity .32s ease}
+      #welcome.leaving{opacity:0;pointer-events:none}
+      #welcome .flight{width:clamp(194px,44vw,246px);aspect-ratio:2;position:relative;display:grid;place-items:center}
+      #welcome .flight svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+      #welcome .flight img{width:32%;transform-origin:30% 80%;filter:drop-shadow(0 4px 9px #bb86a744);animation:welcome-wing 1.9s ease-in-out infinite}
+      #welcome .trail{animation:welcome-trail 7s linear infinite}
+      #welcome .sparkle{animation:welcome-star 2s ease-in-out infinite alternate}
+      #welcome strong{font:500 clamp(23px,5vw,30px)/1.3 Georgia,serif;letter-spacing:.28em;padding-left:.28em}
+      #welcome small{font:12px/2 system-ui,sans-serif;letter-spacing:.32em;padding-left:.32em;color:#a86381;margin-top:10px}
+      #welcome a{margin:12px auto;color:inherit;font-size:14px}
+      @keyframes welcome-trail{to{stroke-dashoffset:-80}}
+      @keyframes welcome-star{to{opacity:.2}}
+      @keyframes welcome-wing{0%,55%,100%{transform:translateY(1px)}18%,39%{transform:translateY(-5px) perspective(220px) rotate3d(1,1,0,55deg)}28%{transform:translateY(-3px)}}
+      @media(prefers-reduced-motion:reduce){#welcome *{animation:none!important}#welcome{transition:none}}
+    </style>
+    <div id="welcome" role="status" aria-live="polite">
+      <div class="flight" aria-hidden="true">
+        <svg viewBox="0 0 240 120" fill="none">
+          <defs>
+            <path id="flight-line" d="M8 81C70 125 241 69 220 32C199 -5 12 53 21 82C29 110 170 106 232 50"/>
+            <path id="gleam" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10" fill="currentColor"/>
+          </defs>
+          <use href="#flight-line" stroke="white" stroke-width="3"/>
+          <use class="trail" href="#flight-line" stroke="#d188aa" stroke-linecap="round" stroke-dasharray="1 4"/>
+          <use class="sparkle" href="#gleam" x="46" y="45" color="#dd8cab"/>
+          <use class="sparkle" href="#gleam" x="198" y="76" color="#c19ac7" style="animation-delay:-1.6s"/>
+          <use href="#gleam" transform="translate(167 16) scale(.6)" color="#e7b472"/>
+        </svg>
+        <img src="/butterfly.png" alt="">
+      </div>
+      <strong>KOKOME</strong>
+      <small>见习魔女 · 加载中</small>
+      <a hidden href="">重新加载</a>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

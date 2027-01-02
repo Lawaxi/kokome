@@ -27,7 +27,7 @@ const stars=Array.from({length:68},(_,i)=>[Math.sin(i*33)*.5+.5,(i*133)%632+92,.
 </script>
 <template>
 <div class="scrap">
-<svg preserveAspectRatio="xMidYMax meet" class="ensemble" xmlns="http://www.w3.org/2000/svg" :viewBox="small?'0 98 390 724':'0 74 1440 726'" role="group" aria-label="见习魔女 KOKOME">
+<svg preserveAspectRatio="xMidYMax meet" class="ensemble" :class="{ compact: small }" xmlns="http://www.w3.org/2000/svg" :viewBox="small?'0 98 390 724':'0 74 1440 726'" role="group" aria-label="见习魔女 KOKOME">
 <defs>
 <clipPath v-for="(path,j) in paths" :key="j" :id="'pose'+j"><path :d="path"/></clipPath>
 <clipPath v-for="(w,j) in waves" :key="j" :id="'row'+j"><path :d="w+(j?' V490 H-5Z':' V0 H-5Z')"/></clipPath>

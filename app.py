@@ -138,6 +138,24 @@ def logout():
     return me()
 
 
+@app.post("/api/password")
+def change_password():
+    account = user()
+    require(account, "请先登录", 401)
+    limit("password", 10, 300)
+    data = request.get_json()
+    current = text(data.get("current", ""), 256)
+    password = text(data.get("password", ""), 256)
+    require(len(password) >= 10, "密码至少 10 位")
+    row = one("SELECT password_hash,auth_version FROM accounts WHERE id=%s FOR UPDATE", (account["id"],))
+    require(row["auth_version"] == session["av"] and check_password_hash(row["password_hash"], current),
+            "当前密码错误或登录已过期", 403)
+    sql("UPDATE accounts SET password_hash=%s,auth_version=auth_version+1 WHERE id=%s",
+        (generate_password_hash(password), account["id"]))
+    session["av"] += 1
+    return dict(ok=True)
+
+
 @app.route("/api/users", methods=["GET", "POST"])
 @owner
 def accounts():
@@ -155,15 +173,16 @@ def accounts():
     enabled = v.get("enabled", True)
     require(type(enabled) == bool and (uid is None or type(uid) == int))
     require(uid != user()["id"] or (role == "owner" and enabled), "不能停用自己的管理权限")
-    email = text(v["email"])
-    require(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email), "邮箱格式错误")
+    username = text(v["username"], 64)
+    email = text(v.get("email") or "", 200, True) or None
+    require(not email or re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email), "邮箱格式错误")
     avatar = text(v.get("avatar", ""), 800, True)
     require(not avatar or avatar.startswith("https://"), "头像须为 HTTPS 地址")
     require(isinstance(v["extra"], dict), "其他信息应为 JSON 对象")
     args = [
-        text(v["username"], 64),
+        username,
         email,
-        text(v["nickname"], 64),
+        text(v.get("nickname", ""), 64, True) or username,
         role,
         avatar,
         dump(v["extra"]),

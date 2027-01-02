@@ -45,7 +45,7 @@ def write(path, data):
     tmp.replace(path)
 
 
-def resolve(ref):
+def resolve(ref, *, allow_xml=False):
     kind, sep, name = ref.partition("/")
     require(
         sep
@@ -61,7 +61,7 @@ def resolve(ref):
         p.resolve() == p
         and p.is_relative_to(base)
         and p.is_file()
-        and p.suffix.lower() in media.EXT
+        and (p.suffix.lower() in media.EXT or (allow_xml and p.suffix.lower() == ".xml"))
         and not any(x.startswith(".") for x in p.relative_to(base).parts),
         "文件不存在",
         404,
@@ -76,7 +76,7 @@ def xml_for(p):
 
 def deletable(ref):
     return user()["role"] == "owner" or bool(
-        re.fullmatch(r"out/clip_" + str(user()["id"]) + r"_[a-f0-9]{32}\.mp4", ref)
+        re.fullmatch(r"out/clip_" + str(user()["id"]) + r"_[a-f0-9]{32}\.(?:mp4|xml)", ref)
     )
 
 
@@ -99,19 +99,34 @@ def info(ref, p, worker=False):
 @editor
 def files():
     prepare()
-    rows = []
+    rows, comments = [], []
     for k, base in [("raw", cfg.SOURCE), ("out", cfg.OUTPUT)]:
         if not base.is_dir():
             continue
         for p in base.rglob("*"):
-            if p.suffix.lower() not in media.EXT or p.name.endswith(".part.mp4"):
+            is_xml = p.suffix.lower() == ".xml"
+            if (not is_xml and p.suffix.lower() not in media.EXT) or p.name.endswith(".part.mp4"):
                 continue
             ref = k + "/" + p.relative_to(base).as_posix()
             try:
-                rows.append(info(ref, resolve(ref)))
+                if is_xml:
+                    path = resolve(ref, allow_xml=True)
+                    comments.append(dict(ref=ref, name=p.name, size=path.stat().st_size,
+                                         delete=deletable(ref), **metadata(path)))
+                else:
+                    rows.append(info(ref, resolve(ref)))
             except (OSError, Problem):
                 continue
+    pairs = {}
+    for item in comments:
+        root, ext = item["ref"].rsplit(".", 1)
+        if ext == "xml" or root not in pairs:
+            pairs[root] = item["ref"]
+    for item in rows:
+        if item["name"].lower().endswith(".mp4"):
+            item["xmlRef"] = pairs.get(item["ref"].rsplit(".", 1)[0])
     return dict(
+        comments=sorted(comments, key=lambda r: r["name"]),
         items=sorted(rows, key=lambda r: r["name"]),
         mounted=cfg.SOURCE.is_dir(),
         logged=user()["role"] == "owner" and cfg.COOKIES.is_file(),
@@ -123,7 +138,7 @@ def files():
 @recording.get("/file")
 @editor
 def view():
-    p = resolve(request.args["ref"])
+    p = resolve(request.args["ref"], allow_xml=True)
     download = request.args.get("download") == "1"
     require(download or p.suffix.lower() == ".mp4", "仅支持 MP4 在线预览", 415)
     mime = {".mp4": "video/mp4"}
@@ -147,18 +162,24 @@ def lock():
 @recording.post("/remove")
 @editor
 def remove():
-    ref = request.json["ref"]
+    data = request.get_json()
+    refs = data.get("refs", [data.get("ref")])
+    require(isinstance(refs, list) and refs and all(isinstance(r, str) for r in refs))
     with lock():
-        p = resolve(ref)
-        require(deletable(ref), "无权删除", 403)
-        require(
-            ref.startswith("out/") or time.time() - p.stat().st_mtime > 30,
-            "文件刚写入，请确认已停录",
-        )
-        p.unlink()
-        if ref.startswith("out/"):
-            for ext in [".meta", ".xml"]:
-                p.with_suffix(ext).unlink(missing_ok=True)
+        paths = {}
+        for ref in refs:
+            p = resolve(ref, allow_xml=True)
+            require(deletable(ref), "无权删除", 403)
+            require(
+                ref.startswith("out/") or time.time() - p.stat().st_mtime > 30,
+                f"{p.name} 刚写入，请确认已停录",
+            )
+            paths[p] = ref
+        require(len({p.suffix.lower() == ".xml" for p in paths}) == 1, "请分别删除录播和弹幕")
+        for p, ref in paths.items():
+            p.unlink()
+            if ref.startswith("out/") and p.suffix.lower() != ".xml":
+                p.with_suffix(".meta").unlink(missing_ok=True)
     return dict(ok=True)
 
 

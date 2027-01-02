@@ -3,6 +3,7 @@ import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { api, editor, owner, toggle, fail } from './base'
 import {
   FolderOpen,
+  MessagesSquare,
   Radio,
   SlidersHorizontal,
   RefreshCw,
@@ -17,6 +18,7 @@ import { Send } from 'lucide-vue-next'
 import RecRemote from './RecRemote.vue'
 const sections = [
   ['本地录播管理', FolderOpen],
+  ['本地直播弹幕管理', MessagesSquare],
   ['B 站投稿', Send],
   ['主播列表', Radio],
   ['设置', SlidersHorizontal],
@@ -25,6 +27,7 @@ const postKey = ref(0)
 const tab = ref(0),
   list = ref([]),
   chosen = ref([]),
+  xmlChosen = ref([]),
   jobs = ref([]),
   filter = ref(''),
   info = ref({}),
@@ -40,24 +43,26 @@ watch(owner, (ok) => {
 })
 const prefix = '/recording'
 const url = (f) => '/api/recording/file?ref=' + encodeURIComponent(f.ref)
+const comments = computed(() => tab.value === 1)
+const selected = computed({
+  get: () => comments.value ? xmlChosen.value : chosen.value,
+  set: value => { (comments.value ? xmlChosen : chosen).value = value },
+})
+watch(tab, () => { filter.value = '' })
 const shown = computed(() =>
-  list.value.filter((f) => f.name.toLowerCase().includes(filter.value.toLowerCase())),
+  (comments.value ? info.value.comments || [] : list.value).filter((f) => f.name.toLowerCase().includes(filter.value.toLowerCase())),
 )
 const localJobs = computed(() => jobs.value.filter((j) => j.op !== 'upload'))
 const running = computed(() => jobs.value.some((j) => j.state === 'running'))
 let timer
-const screen = window.matchMedia('(max-width:900px), (hover:none) and (pointer:coarse)')
-const desktop = ref(!screen.matches)
-function resize() {
-  desktop.value = !screen.matches
-  if (desktop.value && editor.value) load()
-  else close()
-}
 async function load() {
-  if (!desktop.value || !editor.value) return
+  if (!editor.value) return
   info.value = await api(prefix + '/files')
   list.value = info.value.items
-  chosen.value = chosen.value.map((o) => list.value.find((f) => f.ref === o.ref)).filter(Boolean)
+  for (const [selection, rows] of [[chosen, list.value], [xmlChosen, info.value.comments || []]]) {
+    const byRef = new Map(rows.map(f => [f.ref, f]))
+    selection.value = selection.value.map(o => byRef.get(o.ref)).filter(Boolean)
+  }
   await progress(false)
 }
 async function progress(reload = true) {
@@ -66,10 +71,9 @@ async function progress(reload = true) {
   if (was && !running.value && reload) await load()
 }
 onMounted(() => {
-  screen.addEventListener('change', resize)
   load().catch(fail)
   timer = setInterval(() => {
-    if (desktop.value && editor.value && !document.hidden && tab.value <= 1) progress().catch(fail)
+    if (editor.value && !document.hidden && tab.value <= 2) progress().catch(fail)
   }, 4000)
 })
 const source = ref('')
@@ -80,16 +84,22 @@ function close() {
 onUnmounted(() => {
   clearInterval(timer)
   close()
-  screen.removeEventListener('change', resize)
 })
 function move(i, delta) {
   const a = chosen.value
   a.splice(i + delta, 0, a.splice(i, 1)[0])
 }
-async function remove(f) {
-  if (!confirm('删除文件「' + f.name + '」？')) return
-  await api(prefix + '/remove', { ref: f.ref })
-  await load()
+async function remove(files) {
+  if (busy.value || !files.length) return
+  const target = files.length === 1 ? '「' + files[0].name + '」' : '选中的 ' + files.length + ' 个文件'
+  if (!confirm('永久删除' + target + '？' + (comments.value ? '录播不受影响。' : '同名弹幕会保留。'))) return
+  busy.value = true
+  try {
+    await api(prefix + '/remove', { refs: files.map(f => f.ref) })
+  } finally {
+    busy.value = false
+    await load()
+  }
 }
 function open(op, files) {
   const f = files[0]
@@ -119,21 +129,21 @@ async function run(d) {
   }
 }
 const size = (b) =>
-  b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB'
+  b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB'
 </script>
 <template>
-  <div v-if="editor && desktop" class="studio">
+  <div v-if="editor" class="studio">
     <aside>
       <h2>录播上传</h2>
       <template v-for="([label, icon], i) in sections" :key="label"
-        ><button v-if="!i || owner" :class="{ current: tab === i }" @click="tab = i">
+        ><button v-if="i < 2 || owner" :class="{ current: tab === i }" @click="tab = i">
           <component :is="icon" />{{ label }}
         </button></template
       >
     </aside>
-    <section v-if="!tab" class="desk scroll">
+    <section v-if="tab < 2" :key="tab" class="desk scroll">
       <div class="bar">
-        <h2>本地录播管理</h2>
+        <h2>{{ sections[tab][0] }}</h2>
         <span>{{ shown.length }} 个文件</span
         ><input aria-label="搜索文件" type="search" v-model="filter" /><button
           aria-label="刷新"
@@ -143,7 +153,7 @@ const size = (b) =>
         </button>
       </div>
       <p v-if="info.mounted === false">未找到录制目录</p>
-      <details v-if="localJobs.length" :open="running || localJobs[0].state !== 'done'">
+      <details v-if="!comments && localJobs.length" :open="running || localJobs[0].state !== 'done'">
         <summary>处理记录 · {{ localJobs[0].msg }} {{ localJobs[0].percent }}%</summary>
         <div v-for="j in localJobs" :key="j.id" class="bar job">
           <span>{{ j.name }}</span><b>{{ j.msg }}</b
@@ -156,14 +166,16 @@ const size = (b) =>
         </div>
       </details>
       <div class="bar actions">
-        <b>已选 {{ chosen.length }}</b
-        ><button :disabled="!chosen.length" @click="chosen = []">清空</button>
-        <button v-if="owner" :disabled="chosen.length < 2 || running" @click="open('merge', chosen)">
-          合并
-        </button>
-        <button v-if="owner" class="primary" :disabled="!chosen.length" @click="tab = 1">去投稿</button>
+        <b>已选 {{ selected.length }}</b>
+        <button :disabled="!selected.length" @click="selected = []">清空</button>
+        <button :disabled="busy || running || !selected.length || selected.some(f => !f.delete)"
+          @click="remove(selected)">批量删除</button>
+        <template v-if="owner && !comments">
+          <button :disabled="chosen.length < 2 || running" @click="open('merge', chosen)">合并</button>
+          <button class="primary" :disabled="!chosen.length" @click="tab = 2">去投稿</button>
+        </template>
       </div>
-      <div class="order" v-if="chosen.length > 1">
+      <div class="order" v-if="!comments && chosen.length > 1">
         <div v-for="(f, i) in chosen" :key="f.ref" class="bar">
           <b>P{{ i + 1 }}</b
           ><span>{{ f.name }}</span
@@ -177,25 +189,26 @@ const size = (b) =>
         <label
           ><input
             type="checkbox"
-            :checked="chosen.includes(f)"
-            @change="chosen = toggle(chosen, f)"
+            :checked="selected.includes(f)"
+            @change="selected = toggle(selected, f)"
           /><span
             >{{ f.name
             }}<small
-              >{{ f.date }} {{ f.start_time }}　{{ size(f.size) }}　{{ f.xml ? 'XML' : '' }}</small
+              >{{ f.date }} {{ f.start_time }}　{{ size(f.size) }}　{{ comments ? f.ref.slice(0, -f.name.length) : '' }}</small
             ></span
           ></label
         >
-        <button @click="open('clip', [f])"><Play />预览 / 切片</button>
+        <button v-if="!comments" @click="open('clip', [f])"><Play />预览 / 切片</button>
         <a :href="url(f) + '&download=1'" aria-label="下载"><Download /></a>
-        <button v-if="f.delete" :disabled="running" aria-label="删除" @click="remove(f)">
+        <a v-if="f.xmlRef" :href="url({ref:f.xmlRef}) + '&download=1'" aria-label="下载同名弹幕"><Download />XML</a>
+        <button v-if="f.delete" :disabled="running || busy" aria-label="删除" @click="remove([f])">
           <Trash2 />
         </button>
       </article>
     </section>
     <KeepAlive v-if="owner" :max="1"
       ><BiliPost
-        v-if="tab === 1 && info.items"
+        v-if="tab === 2 && info.items"
         :key="postKey"
         v-model:chosen="chosen"
         :info="info"
@@ -205,7 +218,7 @@ const size = (b) =>
         @back="tab = 0"
         @run="run"
     /></KeepAlive>
-    <RecRemote v-if="owner && tab > 1" :key="tab" :settings="tab === 3" />
+    <RecRemote v-if="owner && tab > 2" :key="tab" :settings="tab === 4" />
     <Modal v-if="draft" :title="{ clip: '预览与切片', merge: '合并录播' }[draft.op]" @close="close">
       <form @submit.prevent="run(draft)" class="pub">
         <template v-if="draft.op === 'clip'">
@@ -219,6 +232,7 @@ const size = (b) =>
             preload="metadata"
           ></video>
           <div class="bar">
+            <a v-if="preview.xmlRef" :href="url({ref:preview.xmlRef}) + '&download=1'">下载弹幕 XML</a>
             <a :href="url(preview) + '&download=1'">下载原文件</a>
           </div>
           <div v-for="key in ['start', 'end']" :key="key" class="bar">
@@ -246,7 +260,7 @@ const size = (b) =>
 .studio {
   height: 100%;
   display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: 32px;
   max-width: 1240px;
   margin: auto;
@@ -361,5 +375,26 @@ const size = (b) =>
 }
 .studio progress {
   accent-color: #aa6caf;
+}
+ .studio article a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 6px}
+@media(max-width:960px){
+  .studio{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
+  .studio aside{flex-direction:row;overflow-x:auto;gap:4px;border:0;border-bottom:1px solid var(--line);padding:0 0 5px}
+  .studio aside h2{display:none}
+  .studio aside button{flex:none;padding:10px;gap:5px}
+  .studio .desk{padding:6px 2px calc(48px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+  .studio .post-grid,.studio .rec-fields,.studio .cols{grid-template-columns:minmax(0,1fr)}
+  .studio .post-grid>*,.studio :is(label,input,select,textarea){min-width:0;max-width:100%}
+  .studio .bar,.studio article{gap:7px}
+  .studio article{flex-wrap:wrap;padding:10px 3px;justify-content:flex-end}
+  .studio article label,.studio article .identity{flex:1 0 100%}
+  .studio .bar h2{flex:1 0 100%;margin:0;font-size:18px}
+  .studio .bar input[type=search]{width:48%}
+  .studio .bar button,.studio article button{padding:8px;font-size:13px;min-height:38px}
+  .studio .actions{gap:4px;font-size:12px}
+  .studio .actions button{padding-inline:6px}
+  .studio .remote-group{padding:12px}
+  .studio .bar.job span{flex-basis:100%}
+  .studio .bar.job progress{max-width:100%}
 }
 </style>

@@ -47,7 +47,23 @@ const shots = computed(() => m.value.gongshi.filter(p => p.src))
   <div :class="['page', 'scroll', 'file', m.id]">
     <aside>
       <router-link to="/" class="icon" aria-label="返回全员"><ArrowLeft /></router-link>
-      <Portrait :m="m" />
+      <div class="member-art">
+        <Portrait :m="m" />
+        <svg class="pearl" viewBox="0 0 500 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="pearl-line">
+              <stop stop-color="white" stop-opacity="0" />
+              <stop offset=".34" stop-color="white" />
+              <stop offset=".82" stop-color="white" stop-opacity=".85" />
+              <stop offset="1" stop-color="white" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0 4 Q226 148 500 43" fill="none" stroke="url(#pearl-line)" stroke-width="1.5"/>
+          <path fill="white" d="M289 66 Q290 78 298 79 Q290 80 289 92 Q288 80 280 79 Q288 78 289 66"/>
+        </svg>
+        <span class="autograph" role="img" :aria-label="m.name + '的签名'"
+          :style="{ '--signature': 'url(/signatures/' + m.id + '.webp)' }" />
+      </div>
     </aside>
     <article>
       <header class="who">
@@ -75,3 +91,66 @@ const shots = computed(() => m.value.gongshi.filter(p => p.src))
     <SiteCredit />
   </div>
 </template>
+<style scoped>
+.file aside {
+  background:none;
+  container-type:size;
+  width:100%;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+}
+.member-art {
+  --tint:var(--dot);
+  --ink:#467fa1;
+  --size:32%;
+  --tilt:-5deg;
+  --right:4%;
+  --bottom:9%;
+  position:relative;
+  width:min(100cqw,100cqh);
+  height:min(100cqh,138cqw);
+  isolation:isolate;
+}
+.member-art::before,.member-art::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.member-art::before {
+  background:
+    radial-gradient(ellipse 33% 37% at 48% 31%,#fffaf2 5%,transparent 100%),
+    radial-gradient(ellipse 50% 49% at 47% 47%,color-mix(in srgb,var(--tint) 55%,#fff7ec) 8%,color-mix(in srgb,var(--tint) 32%,transparent) 62%,transparent 100%);
+}
+.file aside .member-art :deep(.portrait){
+  position:relative;
+  width:96%;
+  mask:linear-gradient(#000 58%,#000e 67%,#0005 79%,transparent 90%),
+       radial-gradient(ellipse 51% 35% at 84% 85%,transparent 29%,#000 84%);
+  mask-composite:intersect;
+}
+.member-art::after {
+  background:radial-gradient(ellipse 25% 18% at 76% 81%,#fff8f1ae,transparent);
+  z-index:1;
+}
+.autograph,.pearl{position:absolute;pointer-events:none;z-index:2}
+.pearl{width:100%;height:auto;left:0;bottom:2%}
+.autograph{
+  right:var(--right);
+  bottom:var(--bottom);
+  width:var(--size);
+  aspect-ratio:1.5;
+  rotate:var(--tilt);
+  background:var(--ink);
+  mask:var(--signature) center/contain no-repeat;
+}
+.qianqian .member-art{height:min(100cqh,105cqw);--bottom:10%}
+.moli .member-art{--ink:#bc853f;--size:33%;--tilt:3deg;--right:6%;--bottom:8%}
+.moli .autograph{aspect-ratio:1}
+.ahua .member-art{--tint:color-mix(in srgb,var(--dot) 54%,#b7da66);--ink:#689d6b;--size:29%;--tilt:-5deg;--right:6%}
+.dengdeng .member-art{height:min(100cqh,114cqw);--ink:#c2586c;--size:38%;--right:1%;--tilt:-4deg}
+.xueji .member-art{height:min(100cqh,117cqw);--ink:#647db1;--size:31%;--tilt:-5deg;--right:5%}
+@media(min-width:761px){.file aside{height:calc(100dvh - var(--nav) - 2 * var(--gap) - 12px)}}
+@media(max-width:760px){.page.file{gap:14px}}
+</style>

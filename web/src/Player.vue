@@ -88,7 +88,7 @@ defineExpose({ seek })
 .desktop-mode-notice button{border:none;background:none;padding:6px 18px;color:#84caff;text-decoration:underline;text-underline-offset:4px}
 dialog.ua-guide{position:fixed;inset:0;margin:0;padding:0;border:none;border-radius:0;box-shadow:none;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;background:transparent;color:white;font:500 clamp(14px,4vw,18px)/1.75 system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
 dialog.ua-guide::backdrop{background:rgba(10,7,15,.81);backdrop-filter:none}
-.ua-guide button{position:absolute;z-index:1;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));color:white;border:none;background:none;width:44px;height:44px;font:30px/1 system-ui;padding:0}
+dialog.ua-guide button{outline:none!important;box-shadow:none!important;position:absolute;z-index:1;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));color:white;border:none;background:none;width:44px;height:44px;font:30px/1 system-ui;padding:0}
 .ua-guide svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ua-guide .guide-arrow{width:clamp(52px,15dvh,130px);height:auto}
 .ua-guide p{display:flex;justify-content:center;align-items:center;gap:.42em;margin:0;flex-wrap:wrap}

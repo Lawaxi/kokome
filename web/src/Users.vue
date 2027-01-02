@@ -57,9 +57,9 @@ async function save() {
       <form @submit.prevent="save">
         <div class="cols">
           <label>用户名<input v-model="editing.username" required /></label
-          ><label>昵称<input v-model="editing.nickname" required /></label>
+          ><label>昵称<input v-model="editing.nickname" placeholder="默认使用用户名" /></label>
         </div>
-        <label>邮箱<input type="email" v-model="editing.email" required /></label
+        <label>邮箱<input type="email" v-model="editing.email" placeholder="选填" /></label
         ><label
           >{{ editing.id ? '新密码' : '密码'
           }}<input
