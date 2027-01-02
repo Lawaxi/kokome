@@ -162,7 +162,11 @@ def combine(paths, output, report, normalize=False):
             2, len(paths) * 0.3, expected * 0.02
         ):
             raise ValueError("合并后时长不符，请确认源文件已录制完成")
+        durations = [inspect(part)[1] for part in parts]
+        if any(not 0 < d < float("inf") for d in durations):
+            raise ValueError("无法确认分段时长")
         os.link(target, output)
+        return durations
 
 
 def clip_time(value, default):

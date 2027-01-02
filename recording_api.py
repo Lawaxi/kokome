@@ -20,8 +20,22 @@ CAST = {
 TIMESTAMP = r"(\d{4}-\d\d-\d\d \d\d_\d\d_\d\d)"
 
 
+def recording_time(name):
+    match = re.search(TIMESTAMP + r"(?:[._ -]\d+)?(?:-merged)?\.[^.]+$", name, re.I)
+    if match:
+        try:
+            return dt.datetime.strptime(match[1], "%Y-%m-%d %H_%M_%S")
+        except ValueError:
+            pass
+    return dt.datetime.max
+
+
+def file_order(item):
+    return recording_time(item["name"]), item["ref"]
+
+
 def metadata(p):
-    match = re.fullmatch(r"[^-]+-(.*)-" + TIMESTAMP + r"(?:[._ -]\d+)?", p.stem)
+    match = re.fullmatch(r"[^-]+-(.+)-" + TIMESTAMP + r"(?:[._ -]\d+)?(?:-merged)?", p.stem, re.I)
     if not match:
         return dict(title=p.stem, date="", start_time="")
     try:
@@ -29,7 +43,7 @@ def metadata(p):
             tzinfo=ZoneInfo(cfg.ZONE)
         )
         d = d.astimezone(ZoneInfo("Asia/Shanghai"))
-        return dict(title=match[1], date=str(d.date()), start_time=str(d.time()))
+        return dict(title=match[1].strip(), date=str(d.date()), start_time=str(d.time()))
     except ValueError:
         return dict(title=match[1], date="", start_time="")
 
@@ -71,7 +85,13 @@ def resolve(ref, *, allow_xml=False):
 
 def xml_for(p):
     x = p.with_suffix(".xml")
-    return x if x.is_file() and not x.is_symlink() else None
+    if x.is_file() and not x.is_symlink():
+        return x
+    for ext in (".XML", ".Xml", ".XmL", ".xMl", ".xmL", ".xML", ".XMl"):
+        x = p.with_suffix(ext)
+        if x.is_file() and not x.is_symlink():
+            return x
+    return None
 
 
 def deletable(ref):
@@ -89,7 +109,7 @@ def info(ref, p, worker=False):
         ref=ref,
         name=p.name,
         size=stat.st_size,
-        xml=bool(xml_for(p)),
+        xml=bool(xml_for(p)) if worker else False,
         delete=False if worker else deletable(ref),
         **data,
     )
@@ -123,11 +143,11 @@ def files():
         if ext == "xml" or root not in pairs:
             pairs[root] = item["ref"]
     for item in rows:
-        if item["name"].lower().endswith(".mp4"):
-            item["xmlRef"] = pairs.get(item["ref"].rsplit(".", 1)[0])
+        item["xmlRef"] = pairs.get(item["ref"].rsplit(".", 1)[0])
+        item["xml"] = bool(item["xmlRef"])
     return dict(
-        comments=sorted(comments, key=lambda r: r["name"]),
-        items=sorted(rows, key=lambda r: r["name"]),
+        comments=sorted(comments, key=file_order),
+        items=sorted(rows, key=file_order),
         mounted=cfg.SOURCE.is_dir(),
         logged=user()["role"] == "owner" and cfg.COOKIES.is_file(),
         source=cfg.BILI_SOURCE,
@@ -337,6 +357,13 @@ def run():
                 start=data.get("start", ""),
                 end=data.get("end", ""),
             )
+            if op == "merge":
+                job.update(merge_xml=data.get("merge_xml") is True,
+                           delete_sources=data.get("delete_sources") is True)
+                if job["merge_xml"]:
+                    require(all(xml_for(p) for p in paths), "每段录播都必须有同目录同名 XML")
+                    require(all(recording_time(p.name) != dt.datetime.max for p in paths),
+                            "无法从文件名确定录制时间")
             if op == "upload":
                 require(cfg.COOKIES.is_file(), "请先配置 B 站 cookies.json")
                 job["pub"] = publication(data, len(paths))
@@ -374,13 +401,13 @@ def remap(old, fresh):
             known = old[idx]
             if known.get("cid"):
                 require(
-                    known["cid"] == p["cid"],
+                    str(known["cid"]) == str(p["cid"]),
                     "分 P 顺序或内容变动，已停止更新以保护弹幕和字幕",
                     409,
                 )
             elif len(fresh) > 1:
                 require(
-                    known.get("source_part_title", known["part_title"])
+                    known.get("source_part_title", known.get("part_title", ""))
                     == p["part_title"]
                     or (
                         known.get("duration_sec")
@@ -408,22 +435,24 @@ def refresh(b):
     from media import lookup
 
     fresh = lookup(bv(b), fresh=True)
-    row = one("SELECT parts,revision FROM videos WHERE bvid=%s FOR UPDATE", (b,))
+    from pathlib import Path
+    row = one("SELECT parts,revision FROM videos WHERE bvid=%s", (b,))
     require(row["revision"] == request.json["revision"], "资料已更新，请刷新", 409)
-    parts = remap(json.loads(row["parts"]), fresh["parts"])
-    sql(
-        "UPDATE videos SET parts=%s, title=IF(title='',%s,title),live_date=COALESCE(live_date,%s), mc_topic=COALESCE(NULLIF(mc_topic,''),%s),participants=IF(JSON_LENGTH(participants)=0,%s,participants),special_topics=IF(JSON_LENGTH(special_topics)=0,%s,special_topics),revision=revision+1 WHERE bvid=%s",
-        (
-            dump(parts),
-            fresh["title"],
-            fresh["date"],
-            fresh["mc_topic"],
-            dump(fresh["participants"]),
-            dump(fresh["special_topics"]),
-            b,
-        ),
-    )
-    return dict(count=len(parts))
+    raw = fresh["parts"]
+    fresh["parts"] = remap(json.loads(row["parts"]), raw)
+    candidates = []
+    for part in raw:
+        name = re.sub(r"\.(mp4|xml|flv|ts|mkv|mov|m4v|webm)$", "", part["part_title"].strip(), flags=re.I)
+        if "/" in name or "\\" in name:
+            continue
+        data = metadata(Path(name + ".mp4"))
+        if data["date"] and data["title"]:
+            candidates.append(data)
+    from flask import current_app
+    from itsdangerous import URLSafeSerializer
+    token = URLSafeSerializer(current_app.secret_key, salt="video-sync").dumps([b, row["revision"], raw])
+    return dict(fresh, sync_token=token,
+                recording=min(candidates, key=lambda d: (d["date"], d["start_time"]), default=None))
 
 
 def passport(action, **params):

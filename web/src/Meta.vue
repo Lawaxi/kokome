@@ -37,7 +37,37 @@ async function lookup() {
     busy.value = false
   }
 }
+const syncNotice = ref('')
+async function syncRemote() {
+  if (busy.value) return
+  busy.value = true
+  syncNotice.value = ''
+  try {
+    const d = v.value
+    const r = await api('/recording/refresh/' + d.bvid, { revision: d.revision })
+    d.parts = r.parts
+    d.sync_token = r.sync_token
+    if (r.recording) {
+      if (confirm('是否同步标题信息？\n' + r.recording.title + '\n' +
+        r.recording.date + ' ' + r.recording.start_time + '（北京时间）')) {
+        Object.assign(d, r.recording)
+      }
+    } else {
+      if (r.title) d.title = r.title
+      if (r.date) d.date = r.date
+    }
+    if (r.mc_topic) d.mc_topic = r.mc_topic
+    if (r.participants.length) d.participants = r.participants
+    if (r.special_topics.length) topics.value = r.special_topics.join('\n')
+    syncNotice.value = (r.warning || '已同步 B 站信息') + '，保存后生效。'
+  } catch (err) {
+    syncNotice.value = err.message
+  } finally {
+    busy.value = false
+  }
+}
 async function save() {
+  if (busy.value) return
   if(!props.video && (!v.value.parts.length || (resolved && resolved!==v.value.bvid))) await lookup()
   const d = {
     ...v.value,
@@ -142,7 +172,11 @@ async function save() {
       >
         <Plus />分 P
       </button>
-      <button class="primary" :disabled="busy">保存</button>
+      <small v-if="syncNotice" role="status">{{ syncNotice }}</small>
+      <div class="flex">
+        <button v-if="video" type="button" :disabled="busy" @click="syncRemote">同步 B 站信息</button>
+        <button class="primary" :disabled="busy">保存</button>
+      </div>
     </form></Modal
   >
 </template>

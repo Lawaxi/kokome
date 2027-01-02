@@ -11,27 +11,96 @@ slots = threading.BoundedSemaphore(2)
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
 HEAD = {"User-Agent": UA, "Referer": "https://www.bilibili.com/"}
 
+_bili = requests.Session()
+_bili.headers.update(HEAD)
+
+
+def init_buvid():
+    """B 站会用 412 拦截不带访客 Cookie 的请求。"""
+    try:
+        d = _bili.get("https://api.bilibili.com/x/frontend/finger/spi", timeout=8).json()["data"]
+        b3, b4 = d["b_3"], d["b_4"]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return  # 取不到就照常请求，下次再试
+    _bili.cookies.set("buvid3", b3, domain=".bilibili.com")
+    _bili.cookies.set("buvid4", b4, domain=".bilibili.com")
+
+
+def bili_get(url, **kwargs):
+    if not _bili.cookies.get("buvid3", domain=".bilibili.com"):
+        init_buvid()
+    r = _bili.get(url, **kwargs)
+    if r.status_code == 412:  # Cookie 可能失效，换一个再试一次
+        _bili.cookies.clear()
+        init_buvid()
+        r = _bili.get(url, **kwargs)
+    return r
+
+
+def bili_data(endpoint, b):
+    try:
+        res = bili_get("https://api.bilibili.com/x/" + endpoint,
+                       params={"bvid": bv(b)}, timeout=8)
+        require(res.status_code == 200, f"B 站 HTTP {res.status_code}", 502)
+        payload = res.json()
+    except requests.RequestException as exc:
+        raise Problem(f"B 站请求失败 · {type(exc).__name__}", 502) from exc
+    except ValueError as exc:
+        raise Problem("B 站未返回 JSON", 502) from exc
+    require(isinstance(payload, dict), "B 站响应格式异常", 502)
+    require(payload.get("code") == 0,
+            f"B 站 {payload.get('code')} · {str(payload.get('message', ''))[:100]}", 502)
+    return payload.get("data")
+
 
 @functools.lru_cache(300)
 def live_info(b, slot):
+    v = bili_data("web-interface/wbi/view", b)
+    require(isinstance(v, dict) and v.get("bvid") == b and v.get("pages"),
+            "B 站未返回对应视频的分 P 信息", 502)
+    return v
+
+
+def usable_pages(pages):
+    return bool(isinstance(pages, list) and pages and all(
+        isinstance(p, dict) and p.get("page") == i and p.get("cid")
+        and isinstance(p.get("part"), str) and isinstance(p.get("duration"), (int, float))
+        for i, p in enumerate(pages, 1)))
+
+
+def sync_metadata(b):
+    errors = []
+    details = {}
     try:
-        res = requests.get(
-            "https://api.bilibili.com/x/web-interface/view",
-            params={"bvid": bv(b)},
-            headers=HEAD,
-            timeout=8,
-        )
-        res.raise_for_status()
-        v = res.json()["data"]
-        require(v["bvid"] == b)
-        return v
-    except Exception as exc:
-        raise Problem("暂时无法读取 B 站资料", 502) from exc
+        item = bili_data("web-interface/wbi/view", b)
+        require(isinstance(item, dict) and item.get("bvid") == b, "未找到对应 BV", 502)
+        require(isinstance(item.get("title"), str) and item["title"].strip()
+                and isinstance(item.get("desc", ""), str), "稿件资料不完整", 502)
+        details = item
+    except Problem as exc:
+        errors.append(f"稿件接口：{exc}")
+    pages = details.get("pages")
+    if not usable_pages(pages) or details.get("videos", len(pages)) != len(pages):
+        try:
+            pages = bili_data("player/pagelist", b)
+            require(usable_pages(pages), "分 P 数据不完整", 502)
+        except Problem as exc:
+            raise Problem("；".join(errors + [f"分 P：{exc}"]), 502) from exc
+    warning = "" if details else "仅获取到分 P（" + "；".join(errors) + "）"
+    return dict(details, title=details.get("title", ""), pages=pages), warning
 
 
 def lookup(b, fresh=False):
-    v = live_info(b, time.time_ns() if fresh else int(time.time() / 600))
-    if fresh: live_info.cache_clear()
+    warning = ""
+    if fresh:
+        v, warning = sync_metadata(bv(b))
+        live_info.cache_clear()
+    else:
+        v = live_info(b, int(time.time() / 600))
+    require(isinstance(v.get("title"), str) and isinstance(v["pages"], list)
+            and all(isinstance(x, dict) and isinstance(x.get("part"), str)
+                    and x.get("cid") and "duration" in x and "page" in x for x in v["pages"]),
+            "B 站返回的视频信息不完整", 502)
     title = v["title"]
     date = re.search(r"(20\d\d)[./年-](\d{1,2})[./月-](\d{1,2})", title)
     short = re.search(r'(?i)kokome\s*(\d{6})(?!\d)',title)
@@ -42,9 +111,10 @@ def lookup(b, fresh=False):
     except ValueError:
         day=None
     words = "".join(re.findall(r"[（(]([^()（）]+)[）)]", re.sub("【.*?】|《.*?》", "", title)))
-    topics = re.findall(r"(?im)^[ \t]*MC[ \t]*[:：][ \t]*([^\r\n]+)", v.get("desc", ""))
+    topics = re.findall(r"(?im)^[ \t]*MC[ \t]*[:：][ \t]*([^\r\n]+)", v.get("desc") or "")
     return dict(
         bvid=b,
+        **({"warning": warning} if warning else {}),
         title=original[1] if original else "",
         date=day.isoformat() if day else None,
         special_topics=re.findall("【([^】]+)】", title),
@@ -203,10 +273,9 @@ def extract(b, p, cid, slot):
         if not cid:
             pages = live_info(b, int(time.time() / 600))["pages"]
             cid = next(row["cid"] for row in pages if row["page"] == p)
-        r = requests.get(
+        r = bili_get(
             "https://api.bilibili.com/x/player/playurl",
             params=dict(bvid=b, cid=int(cid), qn=64, fnval=16, fnver=0, fourk=0),
-            headers=HEAD,
             timeout=(6, 12),
         )
         require(r.status_code == 200, f"播放接口 HTTP {r.status_code}", 502)

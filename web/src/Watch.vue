@@ -5,7 +5,6 @@ import { ref, computed, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
-  RefreshCw,
   Download,
   Upload,
   PenLine,
@@ -55,6 +54,7 @@ const lines = ref([]),
 const follow = ref(true),
   busy = ref(false),
   type = ref('subs'),
+  autoInfo = ref(false),
   xmlMode = ref('relative'),
   shift = ref(0),
   file = ref(),
@@ -151,15 +151,6 @@ async function init() {
       .catch(() => {})
   await load()
 }
-const refreshing=ref(false)
-async function reloadRemote(){
-  if(editing.value||refreshing.value)return
-  refreshing.value=true
-  try{
-    await api('/recording/refresh/'+bv,{revision:video.value.revision})
-    await init()
-  }finally{refreshing.value=false}
-}
 onMounted(init)
 function page(n) {
   if (n === pg.value) return
@@ -223,10 +214,12 @@ async function upload() {
     } else {
       const data = new FormData()
       data.append('file', files[0])
+      data.set('auto_info', autoInfo.value ? '1' : '0')
       data.set('mode', xmlMode.value)
       data.set('shift', shift.value)
       data.set('revision', revision.value)
       await api('/videos/' + bv + '/chat/' + pg.value, data)
+      autoInfo.value = false
     }
     track.value = 0
     await init()
@@ -311,7 +304,6 @@ async function goIssue(n) {
         <button v-if="owner" aria-label="修改视频信息" class="icon" @click="dialog = 'meta'">
           <PenLine />
         </button>
-        <button v-if="owner" title="重新获取 B 站信息" aria-label="重新获取 B 站信息" class="icon" :disabled="editing || refreshing" @click="reloadRemote"><RefreshCw :class="{spin:refreshing}"/></button>
         <button v-if="owner" class="icon" aria-label="下载视频信息" @click="saveVideos([bv])">
           <Download />
         </button>
@@ -485,7 +477,9 @@ async function goIssue(n) {
               <option value="sent">首条消息归零</option>
             </select></label
           ><label>偏移（秒）<input type="number" step="any" v-model="shift" required /></label
-        ></template>
+        ><label class="auto-info"><input type="checkbox" v-model="autoInfo" />自动补充视频信息</label>
+          <small v-if="autoInfo">按 XML 文件名覆盖标题、直播日期和开播时间（北京时间）。</small>
+        </template>
         <button class="primary" :disabled="saving">
           <LoaderCircle v-if="saving" class="spin" />{{
             type === 'chat' ? '覆盖当前分 P 弹幕' : '批量上传'
@@ -520,6 +514,8 @@ async function goIssue(n) {
 </template>
 
 <style scoped>
+.auto-info { flex-direction: row; align-items: center; }
+.auto-info input { width: auto; }
 .editable-words {
   display: grid;
   position: relative;

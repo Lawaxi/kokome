@@ -101,6 +101,8 @@ async function remove(files) {
     await load()
   }
 }
+const missingXml = computed(() => draft.value?.files.filter(ref =>
+  !list.value.some(f => f.ref === ref && f.xmlRef)) || [])
 function open(op, files) {
   const f = files[0]
   draft.value = {
@@ -109,6 +111,8 @@ function open(op, files) {
     start: '',
     end: '',
     exact: false,
+    merge_xml: false,
+    delete_sources: false,
   }
   preview.value = f
   if (op === 'clip') {
@@ -247,9 +251,13 @@ const size = (b) =>
           ><div v-for="(f, i) in draft.files" :key="f">
             {{ i + 1 }}　{{ f.slice(f.lastIndexOf('/') + 1) }}
           </div>
-          <label class="tick"><input type="checkbox" v-model="draft.exact" />统一编码</label></template
+          <label class="tick"><input type="checkbox" v-model="draft.exact" />统一编码</label>
+          <label class="tick"><input type="checkbox" v-model="draft.merge_xml" :disabled="!!missingXml.length && !draft.merge_xml" />合并对应字幕</label>
+          <small v-if="missingXml.length">缺少同名 XML，无法合并字幕：{{ missingXml.map(x => x.split('/').pop()).join('、') }}</small>
+          <label class="tick"><input type="checkbox" v-model="draft.delete_sources" />删除原文件</label>
+          <small v-if="draft.delete_sources">合并成功后永久删除所选视频{{ draft.merge_xml ? '及对应 XML' : '，保留原 XML' }}。</small></template
         >
-        <button class="primary" :disabled="busy || running">
+        <button class="primary" :disabled="busy || running || (draft.merge_xml && missingXml.length)">
           {{ { merge: '开始合并', clip: '制作切片' }[draft.op] }}
         </button>
       </form></Modal

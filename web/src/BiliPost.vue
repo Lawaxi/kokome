@@ -38,15 +38,19 @@ const draft = ref({
   other: null,
   xml: true,
 })
-let initialized = false
+let initialized = ''
 watch(
   chosen,
   (fs) => {
-    if (!fs.length) return
-    if (!initialized) {
+    if (!fs.length) {
+      initialized = ''
+      return
+    }
+    if (!fs.some(f => f.ref === initialized)) {
       const { title, date, start_time } = fs[0]
       Object.assign(draft.value, { title, date, start_time })
-      initialized = true
+      initialized = fs[0].ref
+      custom.value = null
     }
     fs.forEach((f, i) => {
       labels.value[f.ref] ??= (

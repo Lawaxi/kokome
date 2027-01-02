@@ -82,6 +82,16 @@ def store_video(v, edit=False):
     parts = v["parts"]
     require(isinstance(parts, list) and 0 < len(parts) <= 1000, "分 P 缺失")
     old = json.loads(prev["parts"]) if prev else []
+    if edit and v.get("sync_token"):
+        from flask import current_app
+        from itsdangerous import URLSafeSerializer, BadData
+        from recording_api import remap
+        try:
+            key, rev, remote = URLSafeSerializer(current_app.secret_key, salt="video-sync").loads(v["sync_token"])
+        except BadData as exc:
+            raise Problem("同步信息无效，请重新同步") from exc
+        require(key == b and rev == prev["revision"], "请重新同步", 409)
+        old = remap(old, remote)
     if prev:
         require(len(old) == len(parts), "已入库的分 P 数量不可变更")
     clean = []
@@ -508,6 +518,15 @@ def read_xml(data, mode="relative", shift=0):
 @archive.post("/videos/<b>/chat/<int:page>")
 @owner
 def chat_upload(b, page):
+    extra = None
+    if request.form.get("auto_info") == "1":
+        from pathlib import Path
+        from recording_api import metadata
+        path = Path(request.files["file"].filename or "")
+        extra = metadata(path)
+        require(path.suffix.lower() == ".xml" and extra["date"] and extra["title"],
+                "文件名格式错误，请使用 主播名-标题-YYYY-MM-DD HH_MM_SS[-merged].xml")
+        text(extra["title"], 250)
     rows = read_xml(
         request.files["file"].read(), request.form["mode"], float(request.form.get("shift", 0))
     )
@@ -516,7 +535,11 @@ def chat_upload(b, page):
     require(1 <= page <= len(json.loads(v["parts"])))
     data = json.loads(v["danmaku"])
     data[str(page)] = rows
-    sql("UPDATE videos SET danmaku=%s,revision=revision+1 WHERE bvid=%s", (dump(data), b))
+    if extra:
+        sql("UPDATE videos SET danmaku=%s,title=%s,live_date=%s,start_time=%s,revision=revision+1 WHERE bvid=%s",
+            (dump(data), extra["title"], extra["date"], extra["start_time"], b))
+    else:
+        sql("UPDATE videos SET danmaku=%s,revision=revision+1 WHERE bvid=%s", (dump(data), b))
     return dict(count=len(rows))
 
 
